@@ -38,14 +38,17 @@ struct SettingsSheetView: View {
                 .frame(width: 34, height: 4)
                 .padding(.top, 10)
 
-            // Header: Tagline (Josefin Sans Bold) + close
-            HStack {
-                Text("WHEN IN DOUBT, ASK THE BALL.")
-                    .font(BrandFont.wordmark(size: 12.5))
-                    .tracking(1.6)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .foregroundColor(isNight ? Color(hex: 0xE0F2FE) : Color(hex: 0x27221D))
+            // Header: Brand + Tagline + close
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("TRUST THE BALL.")
+                        .font(BrandFont.wordmark(size: 15))
+                        .tracking(2.2)
+                        .foregroundColor(isNight ? Color(hex: 0xE0F2FE) : Color(hex: 0x27221D))
+                    Text("When in doubt, ask the ball.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(textColor.opacity(0.58))
+                }
                 Spacer()
                 Button {
                     dismiss()
@@ -243,7 +246,7 @@ struct SettingsSheetView: View {
         .padding(.bottom, 12)
         .foregroundColor(textColor)
         .background(sheetBackground.ignoresSafeArea())
-        .presentationDetents([.height(316)])
+        .presentationDetents([.height(332)])
         .presentationDragIndicator(.hidden)
     }
 
