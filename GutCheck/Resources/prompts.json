@@ -84,5 +84,5 @@
   { "id": "p81", "category": "culture", "question": "Host game night at your place?", "verdicts": [ { "id": "p81y", "text": "HOST IT.", "polarity": "yes" }, { "id": "p81n", "text": "BE THE GUEST.", "polarity": "no" } ] },
   { "id": "p82", "category": "culture", "question": "Take a photo before digging in?", "verdicts": [ { "id": "p82y", "text": "PHONE EATS FIRST.", "polarity": "yes" }, { "id": "p82n", "text": "JUST EAT IT.", "polarity": "no" } ] },
   { "id": "p83", "category": "culture", "question": "Switch to dark mode on everything?", "verdicts": [ { "id": "p83y", "text": "DARK MODE FOREVER.", "polarity": "yes" }, { "id": "p83n", "text": "KEEP SOME LIGHT.", "polarity": "no" } ] },
-  { "id": "p84", "category": "culture", "question": "Let Gut Check pick dinner tonight?", "verdicts": [ { "id": "p84y", "text": "TRUST THE BALL.", "polarity": "yes" }, { "id": "p84n", "text": "YOU ALREADY KNOW.", "polarity": "no" } ] }
+  { "id": "p84", "category": "culture", "question": "Let Trust the Ball pick dinner tonight?", "verdicts": [ { "id": "p84y", "text": "TRUST THE BALL.", "polarity": "yes" }, { "id": "p84n", "text": "YOU ALREADY KNOW.", "polarity": "no" } ] }
 ]

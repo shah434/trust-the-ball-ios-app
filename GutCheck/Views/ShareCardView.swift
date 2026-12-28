@@ -99,9 +99,9 @@ struct ShareCardView: View {
 
                 Spacer()
 
-                Text("GUT CHECK")
-                    .font(BrandFont.wordmark(size: 18))
-                    .tracking(3.0)
+                Text("TRUST THE BALL")
+                    .font(BrandFont.wordmark(size: 17))
+                    .tracking(2.8)
                     .foregroundColor(isNight ? Color(hex: 0xE0F2FE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.82))
                     .padding(.bottom, 54)
             }

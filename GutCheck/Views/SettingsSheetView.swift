@@ -38,11 +38,13 @@ struct SettingsSheetView: View {
                 .frame(width: 34, height: 4)
                 .padding(.top, 10)
 
-            // Header: GO WITH YOUR GUT. (Josefin Sans Bold) + close
+            // Header: Tagline (Josefin Sans Bold) + close
             HStack {
-                Text("GO WITH YOUR GUT.")
-                    .font(BrandFont.wordmark(size: 14.5))
-                    .tracking(2.2)
+                Text("WHEN IN DOUBT, ASK THE BALL.")
+                    .font(BrandFont.wordmark(size: 12.5))
+                    .tracking(1.6)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundColor(isNight ? Color(hex: 0xE0F2FE) : Color(hex: 0x27221D))
                 Spacer()
                 Button {

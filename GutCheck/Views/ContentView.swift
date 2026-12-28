@@ -204,9 +204,9 @@ struct ContentView: View {
 
     // MARK: - Shared Components
     private var wordmark: some View {
-        Text("GUT CHECK")
-            .font(BrandFont.wordmark(size: 15))
-            .tracking(2.4)
+        Text("TRUST THE BALL")
+            .font(BrandFont.wordmark(size: 14.5))
+            .tracking(2.2)
             .foregroundColor(isNight ? Color(hex: 0xF4F4F6) : Color(hex: 0x27221D))
     }
 
