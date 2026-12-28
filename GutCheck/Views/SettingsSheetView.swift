@@ -40,14 +40,15 @@ struct SettingsSheetView: View {
 
             // Header: Brand + Tagline + close
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 5) {
                     Text("TRUST THE BALL.")
                         .font(BrandFont.wordmark(size: 15))
                         .tracking(2.2)
                         .foregroundColor(isNight ? Color(hex: 0xE0F2FE) : Color(hex: 0x27221D))
                     Text("When in doubt, ask the ball.")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(textColor.opacity(0.58))
+                        .font(BrandFont.wordmark(size: 12))
+                        .tracking(0.6)
+                        .foregroundColor(textColor.opacity(0.60))
                 }
                 Spacer()
                 Button {
@@ -62,6 +63,7 @@ struct SettingsSheetView: View {
                 }
                 .accessibilityLabel("Close settings")
             }
+            .padding(.bottom, 8)
 
             // Underline tabs: Look | Feel
             HStack(spacing: 22) {
@@ -246,7 +248,7 @@ struct SettingsSheetView: View {
         .padding(.bottom, 12)
         .foregroundColor(textColor)
         .background(sheetBackground.ignoresSafeArea())
-        .presentationDetents([.height(332)])
+        .presentationDetents([.height(342)])
         .presentationDragIndicator(.hidden)
     }
 

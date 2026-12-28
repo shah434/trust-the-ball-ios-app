@@ -1205,15 +1205,23 @@
     box-shadow: 0 -16px 44px rgba(0,0,0,0.65);
   }
   .sheet-handle { width: 32px; height: 3.5px; border-radius: 99px; background: currentColor; opacity: 0.16; margin: 0 auto -4px; }
-  .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 0; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 2px 10px; }
   .sheet-mantra-title {
     font-family: "Josefin Sans", -apple-system, sans-serif;
     font-size: 14.5px;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     color: #27221d;
   }
   .phone.night .sheet-mantra-title { color: #e0f2fe; }
+  .sheet-mantra-sub {
+    font-family: "Josefin Sans", -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.62;
+    margin-top: 4px;
+  }
   .sheet-close {
     width: 26px; height: 26px; border-radius: 99px; border: none;
     background: rgba(39, 34, 29, 0.07); color: inherit;
@@ -1363,7 +1371,7 @@
     <canvas class="particles" id="particles"></canvas>
 
     <div class="top-bar">
-      <span class="brand">GUT CHECK</span>
+      <span class="brand">TRUST THE BALL</span>
       <div class="top-actions">
         <button class="share-pill-top" id="shareBtn" title="Share" aria-label="Share">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -1450,7 +1458,10 @@
       <div class="settings-sheet" id="settingsSheet">
         <div class="sheet-handle"></div>
         <div class="sheet-head">
-          <div class="sheet-mantra-title">GO WITH YOUR GUT.</div>
+          <div>
+            <div class="sheet-mantra-title">TRUST THE BALL.</div>
+            <div class="sheet-mantra-sub">When in doubt, ask the ball.</div>
+          </div>
           <button class="sheet-close" id="settingsDone" aria-label="Close">×</button>
         </div>
         <div class="sheet-tabs" id="sheetTabs">
