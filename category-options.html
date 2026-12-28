@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>4 Category Picker Options (Feeling Lucky)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #111114;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1400px;
+    margin: 0 auto 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; }
+  .grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 26px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 310px;
+  }
+  .col-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbd5e1; }
+  .col-note { font-size: 12px; color: #82828d; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 300px;
+    height: 620px;
+    border-radius: 42px;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 55%, #060913 100%);
+    color: #f8fafc;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1.5px rgba(255,255,255,0.12);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  .island {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 90px; height: 24px; border-radius: 99px; background: #080a10; z-index: 30;
+  }
+  .stars { position: absolute; top: 0; left: 0; right: 0; height: 48%; pointer-events: none; z-index: 2; }
+  .star { position: absolute; border-radius: 99px; background: #fff; opacity: 0.55; }
+
+  .top-bar {
+    padding: 48px 20px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .brand { font-size: 12px; font-weight: 850; letter-spacing: 0.08em; }
+  .gear { color: rgba(244,244,246,0.72); font-size: 16px; }
+
+  .q-zone {
+    padding: 28px 22px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    z-index: 20;
+    position: relative;
+  }
+  .q-text {
+    font-size: 17.5px;
+    font-weight: 750;
+    line-height: 1.25;
+    max-width: 256px;
+    text-wrap: balance;
+    cursor: pointer;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.45);
+  }
+
+  /* 1. Plain Tracked Text + Chevron (Zero Pill) */
+  .opt1-row {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #93c5fd;
+  }
+  .opt1-btn { background: none; border: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+
+  /* 2. Quiet Underline Text Tabs */
+  .opt2-tabs {
+    display: flex; gap: 14px; font-size: 10px; font-weight: 750; letter-spacing: 0.06em;
+  }
+  .opt2-tabs span {
+    color: rgba(226,232,240,0.45); cursor: pointer; padding-bottom: 3px; border-bottom: 1.5px solid transparent;
+  }
+  .opt2-tabs span.on { color: #f8fafc; border-bottom-color: #60a5fa; }
+
+  /* 3. 1-Tap In-Place Cycle (Zero Menu) */
+  .opt3-cycle {
+    background: none; border: none; color: #93c5fd;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .opt3-hint { font-size: 9px; opacity: 0.5; letter-spacing: 0.04em; font-weight: 600; }
+
+  /* 4. Bottom-Sheet Filter Trigger */
+  .opt4-row {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: rgba(226,232,240,0.65);
+  }
+  .opt4-filter {
+    background: none; border: none; color: #93c5fd; font-size: 12px; cursor: pointer; padding: 2px 6px;
+  }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 22, 42, 0.96);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(147,197,253,0.18);
+    border-radius: 24px 24px 0 0;
+    padding: 16px 20px 26px;
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet-title { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 4px; text-align: center; }
+  .sheet button {
+    border: none; background: rgba(255,255,255,0.05); color: #f1f5f9;
+    padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 650; text-align: left; cursor: pointer;
+  }
+  .sheet button.on { background: rgba(59,130,246,0.28); color: #e0f2fe; }
+
+  /* Ball */
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .ball {
+    width: 222px; height: 222px; border-radius: 50%; padding: 28px;
+    border: 1px solid rgba(191, 219, 254, 0.24);
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 36% 30%, #3d4049 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.22), inset 0 -16px 26px rgba(0,0,0,0.88), 0 0 36px rgba(147,197,253,0.16), 0 22px 36px rgba(0,0,0,0.62);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .porthole {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #19263a 0%, #0d1522 62%, #05080e 100%);
+    border: 3px solid #2e333e; box-shadow: inset 0 10px 22px rgba(0,0,0,0.94), 0 1px 0 rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #eef4ff; text-shadow: 0 1px 12px rgba(147,197,253,0.38);
+  }
+
+  .dock { padding: 4px 20px 22px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+  .cta {
+    width: 100%; height: 46px; border-radius: 99px;
+    background: linear-gradient(180deg, rgba(42, 60, 102, 0.74) 0%, rgba(22, 33, 58, 0.82) 100%);
+    border: 1px solid rgba(147, 197, 253, 0.34);
+    color: #f8fafc; font-size: 13px; font-weight: 750; letter-spacing: 0.04em;
+  }
+  .toggle {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: rgba(10, 15, 30, 0.56); border: 1px solid rgba(147, 197, 253, 0.09);
+    border-radius: 99px; padding: 3px;
+  }
+  .toggle span { text-align: center; font-size: 11px; font-weight: 700; padding: 7px 0; color: rgba(226,232,240,0.58); }
+  .toggle span.on {
+    background: linear-gradient(180deg, rgba(42, 60, 102, 0.52) 0%, rgba(22, 33, 58, 0.58) 100%);
+    border: 1px solid rgba(147, 197, 253, 0.22); border-radius: 99px; color: #f8fafc;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>4 Category Picker Options (No Pill Dropdown)</h1>
+      <p>Click the category controls or question text inside each phone to test.</p>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 1. Plain Text + Chevron -->
+    <div class="col">
+      <div class="col-title">1 · Plain Text + Chevron</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear">⚙</span></div>
+        <div class="q-zone">
+          <div class="opt1-row">
+            <button class="opt1-btn">NIGHT OUT ▾</button>
+            <span style="opacity:0.4;">·</span>
+            <button class="opt1-btn" data-shuffle>↻</button>
+          </div>
+          <div class="q-text" data-q>Should we go to the next spot?</div>
+        </div>
+        <div class="stage"><div class="ball"><div class="porthole">ASK AWAY.</div></div></div>
+        <div class="dock">
+          <button class="cta">SHAKE OR TAP</button>
+          <div class="toggle"><span>Classic</span><span class="on">Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">Zero pill borders — just crisp blue text floating in the sky.</div>
+    </div>
+
+    <!-- 2. Quiet Underline Tabs -->
+    <div class="col">
+      <div class="col-title">2 · Quiet Underline Tabs</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear">⚙</span></div>
+        <div class="q-zone">
+          <div class="opt2-tabs" id="opt2Tabs">
+            <span class="on" data-c="ALL">All</span>
+            <span data-c="NIGHT OUT">Night Out</span>
+            <span data-c="LIFE / FOOD">Life</span>
+            <span data-c="CULTURE">Culture</span>
+          </div>
+          <div class="q-text" data-q>Should we go to the next spot?</div>
+        </div>
+        <div class="stage"><div class="ball"><div class="porthole">ASK AWAY.</div></div></div>
+        <div class="dock">
+          <button class="cta">SHAKE OR TAP</button>
+          <div class="toggle"><span>Classic</span><span class="on">Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">100% discoverable at a glance — one tap switches topics with zero menu.</div>
+    </div>
+
+    <!-- 3. 1-Tap In-Place Cycle -->
+    <div class="col">
+      <div class="col-title">3 · 1-Tap Cycle (Zero Menu)</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear">⚙</span></div>
+        <div class="q-zone">
+          <button class="opt3-cycle" id="opt3Cycle">
+            <span id="opt3Label">ALL TOPICS</span>
+            <span class="opt3-hint">(tap to switch)</span>
+          </button>
+          <div class="q-text" data-q>Should we go to the next spot?</div>
+        </div>
+        <div class="stage"><div class="ball"><div class="porthole">ASK AWAY.</div></div></div>
+        <div class="dock">
+          <button class="cta">SHAKE OR TAP</button>
+          <div class="toggle"><span>Classic</span><span class="on">Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">Tapping the label cycles All → Night Out → Life → Culture in place.</div>
+    </div>
+
+    <!-- 4. Native Bottom Sheet -->
+    <div class="col">
+      <div class="col-title">4 · Clean Bottom-Sheet Filter</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear">⚙</span></div>
+        <div class="q-zone">
+          <div class="opt4-row">
+            <span id="opt4Label">NIGHT OUT</span>
+            <button class="opt4-filter" id="opt4Open" title="Filter topics">☰</button>
+          </div>
+          <div class="q-text" data-q>Should we go to the next spot?</div>
+        </div>
+        <div class="stage"><div class="ball"><div class="porthole">ASK AWAY.</div></div></div>
+        <div class="dock">
+          <button class="cta">SHAKE OR TAP</button>
+          <div class="toggle"><span>Classic</span><span class="on">Feeling Lucky</span></div>
+        </div>
+        <div class="sheet" id="opt4Sheet">
+          <div class="sheet-title">CHOOSE TOPIC</div>
+          <button class="on" data-s="ALL">Auto (Smart Mix)</button>
+          <button data-s="NIGHT OUT">Night Out &amp; Dates</button>
+          <button data-s="LIFE / FOOD">Life &amp; Food</button>
+          <button data-s="CULTURE">Culture &amp; Moments</button>
+        </div>
+      </div>
+      <div class="col-note">Zero dropdown clutter; clean native sheet rises from the bottom.</div>
+    </div>
+  </main>
+
+  <script>
+    const samples = {
+      "ALL": ["Should we go to the next spot?", "Order takeout instead of cooking?", "Is the sequel worth watching tonight?"],
+      "NIGHT OUT": ["Should we go to the next spot?", "Order fries for the table?"],
+      "LIFE / FOOD": ["Order takeout instead of cooking?", "Second coffee today?"],
+      "CULTURE": ["Is the sequel worth watching tonight?", "Worth waiting for the hype?"]
+    };
+    document.querySelectorAll(".stars").forEach(el => {
+      for (let i = 0; i < 24; i++) {
+        const s = document.createElement("span"); s.className = "star";
+        const sz = 1 + Math.random() * 1.8; s.style.width = sz + "px"; s.style.height = sz + "px";
+        s.style.left = (6 + Math.random() * 88) + "%"; s.style.top = (6 + Math.random() * 86) + "%";
+        el.appendChild(s);
+      }
+    });
+    // Opt 2
+    document.querySelectorAll("#opt2Tabs span").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll("#opt2Tabs span").forEach(x => x.classList.remove("on"));
+        t.classList.add("on");
+        const arr = samples[t.dataset.c];
+        t.closest(".q-zone").querySelector("[data-q]").textContent = arr[Math.floor(Math.random()*arr.length)];
+      });
+    });
+    // Opt 3
+    const order = ["ALL", "NIGHT OUT", "LIFE / FOOD", "CULTURE"];
+    let o3 = 0;
+    document.getElementById("opt3Cycle").addEventListener("click", e => {
+      o3 = (o3 + 1) % order.length;
+      const k = order[o3];
+      document.getElementById("opt3Label").textContent = k === "ALL" ? "ALL TOPICS" : k;
+      const arr = samples[k];
+      e.currentTarget.closest(".q-zone").querySelector("[data-q]").textContent = arr[0];
+    });
+    // Opt 4
+    const sheet = document.getElementById("opt4Sheet");
+    document.getElementById("opt4Open").addEventListener("click", () => sheet.classList.toggle("open"));
+    sheet.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        sheet.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        document.getElementById("opt4Label").textContent = b.dataset.s;
+        const arr = samples[b.dataset.s];
+        sheet.closest(".phone").querySelector("[data-q]").textContent = arr[0];
+        sheet.classList.remove("open");
+      });
+    });
+  </script>
+</body>
+</html>

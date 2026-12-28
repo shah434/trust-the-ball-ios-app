@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>v1.0 Screen Wireframes &amp; Flow Mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #111113;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1480px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa3; margin-top: 4px; }
+  .season-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #1c1c20;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid #2b2b31;
+  }
+  .season-bar button {
+    border: none;
+    background: transparent;
+    color: #a4a4ae;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .season-bar button.active {
+    background: #f4f4f6;
+    color: #111113;
+  }
+
+  .grid {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+    gap: 24px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 286px;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b4b4be;
+  }
+  .col-note {
+    font-size: 12px;
+    color: #82828b;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* Phone frame — NeutralStudioTheme (v1.0 structural prototype) */
+  .phone {
+    width: 278px;
+    height: 576px;
+    border-radius: 38px;
+    background: #f6f5f1;
+    color: #17171a;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.12);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .phone.bg-felt {
+    background: radial-gradient(circle at 50% 42%, #244a37 0%, #152b20 75%, #0e1d15 100%);
+    color: #f2f5f0;
+  }
+  .phone.bg-walnut {
+    background: radial-gradient(circle at 50% 42%, #3a251a 0%, #23150e 75%, #160d08 100%);
+    color: #f5eee6;
+  }
+  .phone.bg-slate {
+    background: radial-gradient(circle at 50% 42%, #25272e 0%, #15161a 78%, #0e0f12 100%);
+    color: #f3f4f6;
+  }
+  .phone.bg-metal {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px),
+      linear-gradient(180deg, #dde0e4 0%, #c6cbd1 55%, #b4bac2 100%);
+    color: #17171a;
+  }
+  .phone.bg-felt .brand, .phone.bg-walnut .brand, .phone.bg-slate .brand { color: #f4f4f6; }
+  .phone.bg-felt .primary-btn, .phone.bg-walnut .primary-btn, .phone.bg-slate .primary-btn {
+    background: #f4f4f6; color: #111113;
+  }
+  .phone.bg-felt .prompt-card, .phone.bg-walnut .prompt-card, .phone.bg-slate .prompt-card {
+    background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14);
+  }
+  .phone.bg-felt .prompt-q, .phone.bg-walnut .prompt-q, .phone.bg-slate .prompt-q { color: #f4f4f6; }
+  .phone.bg-felt .prompt-meta, .phone.bg-walnut .prompt-meta, .phone.bg-slate .prompt-meta { color: #cbd5e1; }
+  .phone.bg-felt .mode-pill, .phone.bg-walnut .mode-pill, .phone.bg-slate .mode-pill {
+    background: rgba(255,255,255,0.12);
+  }
+  .phone.bg-felt .mode-pill span, .phone.bg-walnut .mode-pill span, .phone.bg-slate .mode-pill span {
+    color: rgba(255,255,255,0.65);
+  }
+  .phone.bg-felt .mode-pill span.active, .phone.bg-walnut .mode-pill span.active, .phone.bg-slate .mode-pill span.active {
+    background: #f4f4f6; color: #111113;
+  }
+  .island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 82px;
+    height: 22px;
+    border-radius: 99px;
+    background: #111113;
+    z-index: 30;
+  }
+
+  /* Ambient canvas inside phone */
+  canvas.particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* 40 / 35 / 25 Vertical Rhythm */
+  .top-zone {
+    height: 36%;
+    padding: 46px 18px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #17171a;
+  }
+  .gear {
+    width: 32px;
+    height: 32px;
+    border-radius: 99px;
+    border: 1px solid #dedcd4;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    color: #3f3f46;
+  }
+
+  .prompt-card {
+    background: #ffffff;
+    border: 1px solid #e2e0d8;
+    border-radius: 16px;
+    padding: 13px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prompt-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #71717a;
+  }
+  .next-btn {
+    background: #f2f0ea;
+    border: 1px solid #dfddd4;
+    border-radius: 99px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #18181b;
+    cursor: pointer;
+  }
+  .prompt-q {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #18181b;
+  }
+
+  .verdict-zone {
+    height: 40%;
+    padding: 4px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+  }
+  .instrument-bezel {
+    width: 222px;
+    height: 222px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 70% 82%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 40%),
+      radial-gradient(circle at 36% 30%, #3a3d45 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.18),
+      inset 0 -14px 24px rgba(0,0,0,0.85),
+      0 22px 34px rgba(0,0,0,0.34),
+      0 6px 10px rgba(0,0,0,0.22);
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .instrument-bezel:active {
+    transform: scale(0.965);
+  }
+  /* Specular glass catchlight on outer heavy sphere */
+  .instrument-bezel::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 36px;
+    width: 66px;
+    height: 24px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0.02));
+    transform: rotate(-28deg);
+    pointer-events: none;
+  }
+  /* Soft contact shadow beneath the heavy ball */
+  .instrument-bezel::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 148px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 72%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .instrument-bezel.rolling {
+    animation: heavyShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes heavyShake {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    15%  { transform: translate3d(-10px, -4px, 0) rotate(-6deg) scale(0.97); }
+    32%  { transform: translate3d(11px, 3px, 0) rotate(5.5deg) scale(1.02); }
+    50%  { transform: translate3d(-7px, -2px, 0) rotate(-3.5deg) scale(0.99); }
+    68%  { transform: translate3d(5px, 1px, 0) rotate(2deg) scale(1.01); }
+    85%  { transform: translate3d(-2px, 0, 0) rotate(-0.8deg) scale(1); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  }
+  .instrument-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 42%, #182334 0%, #0d1420 62%, #06090f 100%);
+    border: 2.5px solid #2b2f38;
+    box-shadow:
+      inset 0 8px 20px rgba(0,0,0,0.92),
+      inset 0 -3px 8px rgba(120,165,230,0.12),
+      0 1px 0 rgba(255,255,255,0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    gap: 7px;
+    position: relative;
+    overflow: hidden;
+  }
+  .instrument-screen::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid rgba(170,205,255,0.08);
+    pointer-events: none;
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: #dbeafe;
+    box-shadow: 0 0 10px rgba(147,197,253,0.7);
+    animation: pulse 1.8s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.9); }
+    50% { opacity: 0.9; transform: scale(1.15); }
+  }
+  .idle-hint {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .verdict-text {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.18;
+    color: #eef4ff;
+    text-shadow: 0 1px 10px rgba(147,197,253,0.35);
+    transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .instrument-bezel.rolling .verdict-text,
+  .instrument-bezel.rolling .pips,
+  .instrument-bezel.rolling .sweep-tag {
+    opacity: 0;
+    transform: scale(0.78) translateY(8px);
+  }
+  .sweep-tag {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #86efac;
+    background: rgba(22, 101, 52, 0.38);
+    border: 1px solid rgba(134, 239, 172, 0.28);
+    padding: 3px 8px;
+    border-radius: 99px;
+    transition: opacity 0.3s ease;
+  }
+  .pips {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    transition: opacity 0.3s ease;
+  }
+  .pip {
+    width: 19px;
+    height: 19px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .pip.yes { background: #e0f2fe; color: #0c1420; }
+  .pip.no { background: rgba(255,255,255,0.12); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.22); }
+  .pip.empty { border: 1.5px dashed #475569; color: #64748b; }
+  .top-zone {
+    height: 32%;
+    padding: 46px 18px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+  }
+  .sc-mid .pip.yes { background: #18181b; color: #fff; }
+  .sc-mid .pip.no { background: #e4e4e7; color: #27272a; border: 1px solid #a1a1aa; }
+
+  .dock-zone {
+    height: 28%;
+    padding: 8px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 9px;
+    position: relative;
+    z-index: 10;
+  }
+  .escalate-btn {
+    align-self: center;
+    background: #ffffff;
+    border: 1px solid #d4d2c8;
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #27272a;
+    cursor: pointer;
+  }
+  .primary-btn {
+    width: 100%;
+    height: 46px;
+    border-radius: 14px;
+    border: none;
+    background: #17171a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .primary-btn:active { transform: scale(0.98); }
+  .dock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mode-pill {
+    display: flex;
+    background: #e6e4dc;
+    border-radius: 99px;
+    padding: 3px;
+    flex: 1;
+  }
+  .mode-pill span {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 6px 0;
+    border-radius: 99px;
+    color: #63636b;
+    cursor: pointer;
+  }
+  .mode-pill span.active {
+    background: #ffffff;
+    color: #111113;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .icon-pill {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 99px;
+    border: 1px solid #d8d6ce;
+    background: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    color: #18181b;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .icon-pill.highlight {
+    background: #17171a;
+    color: #ffffff;
+    border-color: #17171a;
+  }
+  .icon-pill.muted { opacity: 0.4; pointer-events: none; }
+
+  /* Share Card Mock (4:5 inside phone) */
+  .share-stage {
+    flex: 1;
+    background: #1c1c20;
+    padding: 52px 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .share-card {
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    background: #f6f5f1;
+    color: #141416;
+    border-radius: 18px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    box-shadow: 0 16px 34px rgba(0,0,0,0.4);
+  }
+  .sc-top {
+    font-size: 10px;
+    font-weight: 600;
+    color: #6b6b73;
+    line-height: 1.35;
+    z-index: 2;
+  }
+  .sc-mid {
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .sc-ruling {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #52525b;
+  }
+  .sc-verdict {
+    font-size: 23px;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .sc-foot {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #71717a;
+    z-index: 2;
+  }
+  .sc-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .sc-actions span {
+    flex: 1;
+    background: #2b2b31;
+    color: #f4f4f6;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 9px 0;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  /* Settings Sheet */
+  .settings-bg {
+    flex: 1;
+    background: #f2f1ec;
+    padding: 48px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 10;
+  }
+  .st-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .st-head h2 { font-size: 17px; font-weight: 700; }
+  .st-done { font-size: 13px; font-weight: 700; color: #18181b; }
+  .st-group {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e4e2da;
+    overflow: hidden;
+  }
+  .st-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid #efede7;
+  }
+  .st-row:last-child { border-bottom: none; }
+  .toggle {
+    width: 36px;
+    height: 21px;
+    border-radius: 99px;
+    background: #18181b;
+    position: relative;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 99px;
+    background: #fff;
+  }
+  .st-val { font-size: 12px; color: #71717a; font-weight: 600; }
+  .st-footer {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 12px;
+  }
+  .st-link { font-size: 11px; font-weight: 600; color: #3f3f46; text-decoration: underline; }
+  .st-disc { font-size: 10px; color: #8c8c94; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>v1.0 Screen Flow Mockups (Structure &amp; UX Wireframes)</h1>
+      <p>Mix &amp; match <strong>Background Surface</strong> and <strong>Season</strong> to test contrast with the weighted ball.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <div class="season-bar" id="bgBar">
+        <button data-bg="paper" class="active">Warm Paper</button>
+        <button data-bg="felt">Pool Felt</button>
+        <button data-bg="walnut">Walnut Bar</button>
+        <button data-bg="slate">Dark Slate</button>
+        <button data-bg="metal">Brushed Metal</button>
+      </div>
+      <div class="season-bar" id="seasonBar">
+        <button data-s="snow" class="active">Snow</button>
+        <button data-s="leaves">Fall Leaves</button>
+        <button data-s="rain">Rain</button>
+        <button data-s="none">Off</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 1. Anytime Idle -->
+    <div class="col">
+      <div class="col-title">1 · Anytime (Idle Launch)</div>
+      <div class="phone">
+        <div class="island"></div>
+        <canvas class="particles"></canvas>
+        <div class="top-zone">
+          <div class="top-bar">
+            <span class="brand">GUT CHECK</span>
+            <span class="gear">⚙</span>
+          </div>
+          <div></div>
+        </div>
+        <div class="verdict-zone">
+          <div class="instrument-bezel">
+            <div class="instrument-screen">
+              <div class="pulse-dot"></div>
+              <div class="idle-hint">Shake or tap to roll</div>
+            </div>
+          </div>
+        </div>
+        <div class="dock-zone">
+          <button class="primary-btn">SHAKE OR TAP</button>
+          <div class="dock-row">
+            <div class="mode-pill">
+              <span class="active">Anytime</span>
+              <span>Prompts</span>
+            </div>
+            <span class="icon-pill muted">Share</span>
+            <span class="icon-pill muted">Copy</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Zero login, zero setup. Subtle pulse + first-launch hint (disappears after Roll #1).</div>
+    </div>
+
+    <!-- 2. Anytime Revealed -->
+    <div class="col">
+      <div class="col-title">2 · Anytime (Roll #1 Revealed)</div>
+      <div class="phone" id="interactiveAnytime">
+        <div class="island"></div>
+        <canvas class="particles"></canvas>
+        <div class="top-zone">
+          <div class="top-bar">
+            <span class="brand">GUT CHECK</span>
+            <span class="gear">⚙</span>
+          </div>
+          <div></div>
+        </div>
+        <div class="verdict-zone">
+          <div class="instrument-bezel">
+            <div class="instrument-screen">
+              <div class="verdict-text" data-v>HARD YES.</div>
+            </div>
+          </div>
+        </div>
+        <div class="dock-zone">
+          <button class="escalate-btn">Disagree? Best of 3</button>
+          <button class="primary-btn" data-roll>SHAKE OR TAP</button>
+          <div class="dock-row">
+            <div class="mode-pill">
+              <span class="active">Anytime</span>
+              <span>Prompts</span>
+            </div>
+            <span class="icon-pill">Share</span>
+            <span class="icon-pill">Copy</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Interactive: tap <strong>SHAKE OR TAP</strong> to test rolls. Progressive pips stay hidden on Roll #1.</div>
+    </div>
+
+    <!-- 3. Prompts + Best of 3 / 5 -->
+    <div class="col">
+      <div class="col-title">3 · Prompts + Best of 3</div>
+      <div class="phone" id="interactivePrompts">
+        <div class="island"></div>
+        <canvas class="particles"></canvas>
+        <div class="top-zone">
+          <div class="top-bar">
+            <span class="brand">GUT CHECK</span>
+            <span class="gear">⚙</span>
+          </div>
+          <div class="prompt-card">
+            <div class="prompt-meta">
+              <span data-cat>NIGHT OUT</span>
+              <button class="next-btn" data-next>Next →</button>
+            </div>
+            <div class="prompt-q" data-q>Should we go to the next spot?</div>
+          </div>
+        </div>
+        <div class="verdict-zone">
+          <div class="instrument-bezel">
+            <div class="instrument-screen">
+              <div class="verdict-text" data-v>CALL IT. GRAB FRIES.</div>
+              <div class="pips">
+                <span class="pip yes">✓</span>
+                <span class="pip no">✗</span>
+                <span class="pip yes">✓</span>
+              </div>
+              <div class="sweep-tag">2 / 3 YES · DECIDED</div>
+            </div>
+          </div>
+        </div>
+        <div class="dock-zone">
+          <button class="escalate-btn">Push to Best of 5</button>
+          <button class="primary-btn" data-roll>NEXT PROMPT</button>
+          <div class="dock-row">
+            <div class="mode-pill">
+              <span>Anytime</span>
+              <span class="active">Prompts</span>
+            </div>
+            <span class="icon-pill highlight">Share</span>
+            <span class="icon-pill">Copy</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Interactive: tap <strong>Next →</strong> or <strong>NEXT PROMPT</strong>. Series finale highlights <strong>Share</strong> cleanly.</div>
+    </div>
+
+    <!-- 4. Share Card (1080x1350) -->
+    <div class="col">
+      <div class="col-title">4 · 1-Tap Share Card (4:5)</div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="share-stage">
+          <div class="share-card">
+            <canvas class="particles"></canvas>
+            <div class="sc-top">Should we go to the next spot?</div>
+            <div class="sc-mid">
+              <div class="sc-ruling">OFFICIAL RULING · 2/3 YES</div>
+              <div class="sc-verdict">CALL IT.<br/>GRAB FRIES.</div>
+              <div class="pips">
+                <span class="pip yes">✓</span>
+                <span class="pip no">✗</span>
+                <span class="pip yes">✓</span>
+              </div>
+            </div>
+            <div class="sc-foot">GUT CHECK</div>
+          </div>
+          <div class="sc-actions">
+            <span>iMessage</span>
+            <span>Stories</span>
+            <span>Copy Image</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">60%+ negative space, static particle snapshot, zero duplicate branding. (Anytime hides question.)</div>
+    </div>
+
+    <!-- 5. Settings Sheet -->
+    <div class="col">
+      <div class="col-title">5 · Settings Sheet</div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="settings-bg">
+          <div>
+            <div class="st-head">
+              <h2>Settings</h2>
+              <span class="st-done">Done</span>
+            </div>
+            <div class="st-group">
+              <div class="st-row"><span>Sound</span><span class="toggle"></span></div>
+              <div class="st-row"><span>Haptics</span><span class="toggle"></span></div>
+              <div class="st-row"><span>Shake to Roll</span><span class="toggle"></span></div>
+              <div class="st-row"><span>Season Effect</span><span class="st-val">Auto (Snow) ›</span></div>
+            </div>
+          </div>
+          <div class="st-footer">
+            <span class="st-link">Privacy &amp; Info (Works Offline)</span>
+            <span class="st-disc">For entertainment purposes only.</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Tactile toggles first; calm offline Privacy Summary + disclaimer tucked quietly at the bottom.</div>
+    </div>
+  </main>
+
+  <script>
+    // Interactive Anytime + Prompts (heavy shake + fluid float-up reveal)
+    function triggerWobble(phoneEl, onReveal) {
+      const ball = phoneEl.querySelector(".instrument-bezel");
+      if (!ball) return;
+      ball.classList.remove("rolling");
+      void ball.offsetWidth;
+      ball.classList.add("rolling");
+      setTimeout(() => {
+        onReveal();
+        ball.classList.remove("rolling");
+      }, 420);
+    }
+
+    const anytimePool = ["HARD YES.", "SKIP IT.", "SLEEP ON IT.", "COUNT ON IT.", "NOT TONIGHT.", "GO FOR IT."];
+    const anytimeEl = document.getElementById("interactiveAnytime");
+    function rollAnytime() {
+      const v = anytimeEl.querySelector("[data-v]");
+      let next = v.textContent;
+      while (next === v.textContent) {
+        next = anytimePool[Math.floor(Math.random() * anytimePool.length)];
+      }
+      triggerWobble(anytimeEl, () => { v.textContent = next; });
+    }
+    anytimeEl.querySelector("[data-roll]").addEventListener("click", rollAnytime);
+    anytimeEl.querySelector(".instrument-bezel").addEventListener("click", rollAnytime);
+
+    const prompts = [
+      { cat: "NIGHT OUT", q: "Should we go to the next spot?", a: ["ONE MORE SPOT.", "CALL IT. GRAB FRIES."] },
+      { cat: "LIFE / FOOD", q: "Order takeout instead of cooking?", a: ["ORDER IT NOW.", "CHECK THE FRIDGE."] },
+      { cat: "CULTURE", q: "Is the sequel worth watching tonight?", a: ["SAVE YOUR TIME.", "POPCORN READY."] }
+    ];
+    let pIdx = 0;
+    const promptsEl = document.getElementById("interactivePrompts");
+    function showPrompt() {
+      const p = prompts[pIdx % prompts.length];
+      promptsEl.querySelector("[data-cat]").textContent = p.cat;
+      promptsEl.querySelector("[data-q]").textContent = p.q;
+      triggerWobble(promptsEl, () => {
+        promptsEl.querySelector("[data-v]").textContent = p.a[Math.floor(Math.random() * p.a.length)];
+      });
+    }
+    promptsEl.querySelector("[data-next]").addEventListener("click", () => { pIdx++; showPrompt(); });
+    promptsEl.querySelector("[data-roll]").addEventListener("click", () => { pIdx++; showPrompt(); });
+    promptsEl.querySelector(".instrument-bezel").addEventListener("click", showPrompt);
+
+    // Season particle renderer
+    let season = "snow";
+    const canvases = Array.from(document.querySelectorAll("canvas.particles")).map(c => {
+      const ctx = c.getContext("2d");
+      const pts = Array.from({ length: 24 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.5 + Math.random() * 2.5,
+        s: 0.15 + Math.random() * 0.35,
+        rot: Math.random() * Math.PI * 2
+      }));
+      return { c, ctx, pts };
+    });
+
+    document.getElementById("bgBar").addEventListener("click", e => {
+      const bg = e.target.dataset.bg;
+      if (!bg) return;
+      document.querySelectorAll("#bgBar button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      document.querySelectorAll(".phone").forEach(p => {
+        p.classList.remove("bg-felt", "bg-walnut", "bg-slate", "bg-metal");
+        if (bg !== "paper") p.classList.add("bg-" + bg);
+      });
+    });
+
+    document.getElementById("seasonBar").addEventListener("click", e => {
+      if (!e.target.dataset.s) return;
+      season = e.target.dataset.s;
+      document.querySelectorAll("#seasonBar button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+    });
+
+    function tick() {
+      canvases.forEach(({ c, ctx, pts }) => {
+        if (c.width !== c.clientWidth || c.height !== c.clientHeight) {
+          c.width = c.clientWidth;
+          c.height = c.clientHeight;
+        }
+        ctx.clearRect(0, 0, c.width, c.height);
+        if (season === "none") return;
+
+        pts.forEach(p => {
+          p.y += (season === "rain" ? 0.018 : 0.0025 * p.s * 3);
+          p.x += (season === "rain" ? -0.003 : Math.sin(p.y * 8 + p.rot) * 0.0012);
+          if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+          const px = p.x * c.width;
+          const py = p.y * c.height;
+
+          if (season === "snow") {
+            ctx.fillStyle = "rgba(120, 128, 145, 0.32)";
+            ctx.beginPath();
+            ctx.arc(px, py, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (season === "leaves") {
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(p.rot + p.y * 4);
+            ctx.fillStyle = "rgba(194, 88, 34, 0.45)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.7, p.r * 0.9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (season === "rain") {
+            ctx.strokeStyle = "rgba(75, 105, 145, 0.25)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - 3, py + 12);
+            ctx.stroke();
+          }
+        });
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

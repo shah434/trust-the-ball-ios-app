@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>4 Starry Night Button Color Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #111114; color: #f4f4f6;
+    padding: 32px 24px 64px; min-height: 100vh;
+  }
+  header { max-width: 1400px; margin: 0 auto 28px; }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; margin-top: 4px; }
+  .grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 26px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 310px; width: 100%; }
+  .col-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbd5e1; }
+  .col-note { font-size: 12px; color: #82828d; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 300px; height: 620px; border-radius: 42px;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 55%, #060913 100%);
+    color: #f8fafc; position: relative; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1.5px rgba(255,255,255,0.12);
+    display: flex; flex-direction: column;
+  }
+  .island {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 90px; height: 24px; border-radius: 99px; background: #080a10; z-index: 30;
+  }
+  .stars { position: absolute; top: 0; left: 0; right: 0; height: 48%; pointer-events: none; z-index: 2; }
+  .star { position: absolute; border-radius: 99px; background: #fff; opacity: 0.55; }
+
+  .top-bar { padding: 48px 20px 8px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+  .brand { font-size: 12px; font-weight: 850; letter-spacing: 0.08em; }
+  .actions { display: flex; align-items: center; gap: 6px; }
+  .share-pill {
+    display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px;
+    border-radius: 99px; font-size: 10px; font-weight: 700; color: #f8fafc;
+    background: linear-gradient(180deg, rgba(42,60,102,0.52), rgba(22,33,58,0.58));
+    border: 1px solid rgba(147,197,253,0.20);
+  }
+  .gear { color: rgba(244,244,246,0.75); font-size: 16px; padding-left: 4px; }
+
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .ball {
+    width: 222px; height: 222px; border-radius: 50%; padding: 28px;
+    border: 1px solid rgba(191,219,254,0.24);
+    background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 34%), radial-gradient(circle at 36% 30%, #3d4049 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.22), inset 0 -16px 26px rgba(0,0,0,0.88), 0 0 36px rgba(147,197,253,0.16), 0 22px 36px rgba(0,0,0,0.62);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .porthole {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #19263a 0%, #0d1522 62%, #05080e 100%);
+    border: 3px solid #2e333e; box-shadow: inset 0 10px 22px rgba(0,0,0,0.94), 0 1px 0 rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #eef4ff; text-shadow: 0 1px 12px rgba(147,197,253,0.38);
+  }
+
+  .dock { padding: 4px 20px 22px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+  .esc { text-align: center; font-size: 12px; font-weight: 750; letter-spacing: 0.07em; color: #93c5fd; padding-bottom: 2px; }
+
+  .cta {
+    width: 100%; height: 48px; border-radius: 99px;
+    color: #f8fafc; font-size: 13.5px; font-weight: 750; letter-spacing: 0.04em;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    cursor: pointer; transition: transform 0.12s ease;
+  }
+  .cta:active { transform: scale(0.968); }
+
+  /* 1. Deep Cobalt Glass */
+  .cta-1 {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.44) 0%, rgba(29, 78, 216, 0.58) 100%);
+    border: 1px solid rgba(147, 197, 253, 0.44);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 22px rgba(29,78,216,0.35);
+  }
+  /* 2. Moonlight Frosted Glass */
+  .cta-2 {
+    background: linear-gradient(180deg, rgba(226, 232, 240, 0.22) 0%, rgba(148, 163, 184, 0.20) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(0,0,0,0.42);
+  }
+  /* 3. Twilight Violet Glass */
+  .cta-3 {
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.42) 0%, rgba(76, 29, 149, 0.56) 100%);
+    border: 1px solid rgba(196, 181, 253, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 22px rgba(76,29,149,0.38);
+  }
+  /* 4. Stealth Obsidian Glass */
+  .cta-4 {
+    background: linear-gradient(180deg, rgba(24, 30, 46, 0.85) 0%, rgba(10, 14, 24, 0.92) 100%);
+    border: 1px solid rgba(191, 219, 254, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 22px rgba(0,0,0,0.55);
+  }
+
+  .toggle {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: rgba(10,15,30,0.56); border: 1px solid rgba(147,197,253,0.09); border-radius: 99px; padding: 3px;
+  }
+  .toggle span { text-align: center; font-size: 11px; font-weight: 700; padding: 7px 0; color: rgba(226,232,240,0.74); }
+  .toggle span.on {
+    background: linear-gradient(180deg, rgba(42,60,102,0.52) 0%, rgba(22,33,58,0.58) 100%);
+    border: 1px solid rgba(147,197,253,0.22); border-radius: 99px; color: #f8fafc;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>4 Starry Night Glass Button Colors</h1>
+    <p>All keep the frosted glass feel and pair with the subtle Indigo Glass toggle.</p>
+  </header>
+  <main class="grid">
+    <div class="col">
+      <div class="col-title">1 · Deep Cobalt Glass</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span class="share-pill">↑ Share</span><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-1">SHAKE OR TAP</button>
+          <div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">Richer blue glass — clear focal pull without harsh neon.</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">2 · Moonlight Pearl Glass</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span class="share-pill">↑ Share</span><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-2">SHAKE OR TAP</button>
+          <div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">Airy frosted silver-white glass — pops softly without glaring.</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">3 · Twilight Violet Glass</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span class="share-pill">↑ Share</span><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-3">SHAKE OR TAP</button>
+          <div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">Breaks up the blue-on-blue with rich night-sky amethyst glass.</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">4 · Stealth Obsidian Glass</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span class="share-pill">↑ Share</span><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-4">SHAKE OR TAP</button>
+          <div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div>
+        </div>
+      </div>
+      <div class="col-note">Matches the Obsidian Liquid ball directly in a sleek monochrome night look.</div>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll(".stars").forEach(el => {
+      for (let i = 0; i < 24; i++) {
+        const s = document.createElement("span"); s.className = "star";
+        const sz = 1 + Math.random() * 1.8; s.style.width = sz + "px"; s.style.height = sz + "px";
+        s.style.left = (6 + Math.random() * 88) + "%"; s.style.top = (6 + Math.random() * 86) + "%";
+        el.appendChild(s);
+      }
+    });
+  </script>
+</body>
+</html>

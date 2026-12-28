@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>5 Weighted Ball Material Treatments</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #121215;
+    color: #f4f4f6;
+    padding: 36px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1400px;
+    margin: 0 auto 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; }
+  .grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+  }
+  .stage {
+    background: #f6f5f1;
+    color: #17171a;
+    border-radius: 26px;
+    padding: 24px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .stage.dark-stage {
+    background: #1b1c20;
+    color: #f4f4f6;
+  }
+  .meta { text-align: center; }
+  .meta h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .meta p { font-size: 11px; opacity: 0.65; margin-top: 4px; line-height: 1.35; }
+
+  /* Common heavy ball behavior */
+  .ball {
+    width: 214px;
+    height: 214px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+  }
+  .ball:active { transform: scale(0.96); }
+  .ball::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 146px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0) 72%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .ball.rolling {
+    animation: heavyShake 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes heavyShake {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    15%  { transform: translate3d(-10px, -4px, 0) rotate(-6deg) scale(0.97); }
+    32%  { transform: translate3d(11px, 3px, 0) rotate(5.5deg) scale(1.02); }
+    50%  { transform: translate3d(-7px, -2px, 0) rotate(-3.5deg) scale(0.99); }
+    68%  { transform: translate3d(5px, 1px, 0) rotate(2deg) scale(1.01); }
+    85%  { transform: translate3d(-2px, 0, 0) rotate(-0.8deg) scale(1); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  }
+  .win {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .ans {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.18;
+    transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ball.rolling .ans {
+    opacity: 0;
+    transform: scale(0.76) translateY(8px);
+  }
+
+  /* 1. Obsidian Liquid */
+  .b-obsidian {
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 36% 30%, #3a3d45 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.2),
+      inset 0 -14px 24px rgba(0,0,0,0.85),
+      0 22px 34px rgba(0,0,0,0.32);
+  }
+  .b-obsidian::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(255,255,255,0));
+    transform: rotate(-28deg);
+  }
+  .b-obsidian .win {
+    background: radial-gradient(circle at 50% 42%, #182334 0%, #0d1420 62%, #06090f 100%);
+    border: 2.5px solid #2b2f38;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.92), 0 1px 0 rgba(255,255,255,0.16);
+  }
+  .b-obsidian .ans { color: #eef4ff; text-shadow: 0 1px 10px rgba(147,197,253,0.35); }
+
+  /* 2. Brushed Titanium & Smoked Glass */
+  .b-titanium {
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, rgba(0,0,0,0.04) 1px, rgba(0,0,0,0.04) 2px),
+      radial-gradient(circle at 32% 26%, #e4e7ec 0%, #aeb5c0 38%, #6c7480 78%, #474d56 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.65),
+      inset 0 -14px 22px rgba(25,28,34,0.6),
+      0 22px 34px rgba(0,0,0,0.28);
+  }
+  .b-titanium .win {
+    background: radial-gradient(circle at 50% 35%, #23272e 0%, #111317 70%, #090a0d 100%);
+    border: 3px solid #7d8590;
+    box-shadow: inset 0 10px 22px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .b-titanium .ans { color: #fff6e5; text-shadow: 0 0 10px rgba(255,214,153,0.3); }
+
+  /* 3. Vintage Bakelite & Warm Cream */
+  .b-bakelite {
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,235,205,0.34) 0%, rgba(255,235,205,0) 36%),
+      radial-gradient(circle at 36% 28%, #6d4732 0%, #44281a 48%, #24130b 86%, #140a05 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,220,180,0.24),
+      inset 0 -14px 24px rgba(15,6,2,0.85),
+      0 22px 34px rgba(36,19,11,0.34);
+  }
+  .b-bakelite::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,240,215,0.42), rgba(255,240,215,0));
+    transform: rotate(-28deg);
+  }
+  .b-bakelite .win {
+    background: radial-gradient(circle at 50% 40%, #f5ebd6 0%, #e6d7ba 72%, #cbb896 100%);
+    border: 3px solid #967252;
+    box-shadow: inset 0 5px 14px rgba(45,25,10,0.32), 0 1px 0 rgba(255,235,205,0.28);
+  }
+  .b-bakelite .ans { color: #2b180e; }
+
+  /* 4. Frosted Sea Glass / Jade Orb */
+  .b-jade {
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 36% 30%, #3d8b7d 0%, #1d574d 48%, #0d322c 86%, #071e1a 100%);
+    box-shadow:
+      inset 0 6px 16px rgba(190,255,240,0.32),
+      inset 0 -14px 24px rgba(4,20,17,0.85),
+      0 22px 34px rgba(10,45,39,0.34);
+  }
+  .b-jade::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(230,255,250,0.48), rgba(230,255,250,0));
+    transform: rotate(-28deg);
+  }
+  .b-jade .win {
+    background: radial-gradient(circle at 50% 42%, #11352f 0%, #09201c 68%, #04110f 100%);
+    border: 2.5px solid #357569;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.88), 0 1px 0 rgba(190,255,240,0.22);
+  }
+  .b-jade .ans { color: #d8fff6; text-shadow: 0 1px 10px rgba(110,231,183,0.35); }
+
+  /* 5. Matte Ceramic & Brass Rim */
+  .b-ceramic {
+    background:
+      radial-gradient(circle at 34% 28%, #faf9f5 0%, #e5e2d8 52%, #c2beb0 88%, #a6a192 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.85),
+      inset 0 -14px 22px rgba(70,66,55,0.28),
+      0 22px 34px rgba(0,0,0,0.25);
+  }
+  .b-ceramic .win {
+    background: radial-gradient(circle at 50% 40%, #1d2024 0%, #101215 72%, #07080a 100%);
+    border: 4px solid #c9a25e;
+    box-shadow: inset 0 8px 18px rgba(0,0,0,0.92), 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .b-ceramic .ans { color: #f6e7c8; text-shadow: 0 1px 8px rgba(201,162,94,0.25); }
+
+  /* 6. Honey Amber Tortoise */
+  .b-amber {
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,245,215,0.45) 0%, rgba(255,245,215,0) 34%),
+      radial-gradient(circle at 36% 28%, #d9822b 0%, #9b4d12 48%, #542407 86%, #2e1102 100%);
+    box-shadow:
+      inset 0 6px 16px rgba(255,225,170,0.38),
+      inset 0 -14px 24px rgba(35,12,2,0.85),
+      0 22px 34px rgba(70,28,5,0.34);
+  }
+  .b-amber::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,248,225,0.5), rgba(255,248,225,0));
+    transform: rotate(-28deg);
+  }
+  .b-amber .win {
+    background: radial-gradient(circle at 50% 42%, #29160a 0%, #160b04 70%, #0b0502 100%);
+    border: 2.5px solid #b56c28;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.92), 0 1px 0 rgba(255,220,170,0.25);
+  }
+  .b-amber .ans { color: #ffeed2; text-shadow: 0 1px 10px rgba(251,191,36,0.3); }
+
+  /* 7. Y2K Translucent Glacier Ice */
+  .b-glacier {
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0) 36%),
+      radial-gradient(circle at 36% 28%, #8be0f7 0%, #3aaed8 46%, #146a94 84%, #0b4161 100%);
+    box-shadow:
+      inset 0 6px 16px rgba(255,255,255,0.6),
+      inset 0 -14px 24px rgba(7,45,70,0.65),
+      0 22px 34px rgba(14,88,125,0.28);
+  }
+  .b-glacier::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0));
+    transform: rotate(-28deg);
+  }
+  .b-glacier .win {
+    background: radial-gradient(circle at 50% 40%, #0e324d 0%, #071c2e 70%, #030f1a 100%);
+    border: 3px solid rgba(224,247,255,0.55);
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.88), 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .b-glacier .ans { color: #e8faff; text-shadow: 0 1px 10px rgba(125,211,252,0.45); }
+
+  /* 8. Field Watch Olive & Radium */
+  .b-field {
+    background:
+      radial-gradient(circle at 34% 26%, #6d785b 0%, #49523c 50%, #2a3022 86%, #181c13 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.18),
+      inset 0 -14px 22px rgba(10,12,8,0.82),
+      0 22px 34px rgba(24,28,19,0.34);
+  }
+  .b-field .win {
+    background: radial-gradient(circle at 50% 40%, #191c16 0%, #0e100c 72%, #070805 100%);
+    border: 3px solid #5a634b;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.92), 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .b-field .ans { color: #e8f0c8; text-shadow: 0 0 10px rgba(217,249,157,0.28); }
+
+  /* 9. Oxblood Lacquer & Ivory */
+  .b-oxblood {
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,220,225,0.32) 0%, rgba(255,220,225,0) 34%),
+      radial-gradient(circle at 36% 28%, #8f2338 0%, #591120 48%, #2e060f 86%, #170207 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,190,205,0.24),
+      inset 0 -14px 24px rgba(18,2,6,0.88),
+      0 22px 34px rgba(46,6,15,0.35);
+  }
+  .b-oxblood::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,235,240,0.42), rgba(255,235,240,0));
+    transform: rotate(-28deg);
+  }
+  .b-oxblood .win {
+    background: radial-gradient(circle at 50% 42%, #1e0b11 0%, #100509 70%, #070204 100%);
+    border: 3px solid #dfd3bd;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.92), 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .b-oxblood .ans { color: #f7efe0; }
+
+  /* 10. Liquid Chrome Mercury */
+  .b-chrome {
+    background:
+      radial-gradient(circle at 28% 22%, #ffffff 0%, #e5e8ee 24%, #8d95a3 52%, #2f343d 74%, #c6ccd6 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.9),
+      inset 0 -14px 22px rgba(20,24,30,0.55),
+      0 22px 34px rgba(0,0,0,0.34);
+  }
+  .b-chrome .win {
+    background: radial-gradient(circle at 50% 38%, #15171c 0%, #090a0d 72%, #030305 100%);
+    border: 2.5px solid #d4d8e0;
+    box-shadow: inset 0 10px 22px rgba(0,0,0,0.94), 0 1px 0 rgba(255,255,255,0.85);
+  }
+  .b-chrome .ans { color: #ffffff; letter-spacing: 0.02em; }
+
+  .hint { font-size: 11px; font-weight: 600; opacity: 0.55; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>5 Weighted Shake-Ball Treatments</h1>
+      <p>Tap any ball to feel its weight, shake inertia, and reveal.</p>
+    </div>
+    <p>All distinct from Mattel · ready for Snow / Leaves / Rain</p>
+  </header>
+
+  <main class="grid">
+    <div class="stage">
+      <div class="meta">
+        <h2>1 · Obsidian Liquid</h2>
+        <p>Classic heavy billiard gloss + deep indigo fluid window</p>
+      </div>
+      <div class="ball b-obsidian" data-ball>
+        <div class="win"><span class="ans">HARD YES.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>2 · Brushed Titanium</h2>
+        <p>Machined metal shell + smoked sapphire glass + warm glow</p>
+      </div>
+      <div class="ball b-titanium" data-ball>
+        <div class="win"><span class="ans">ONE MORE SPOT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>3 · Vintage Bakelite</h2>
+        <p>Warm 1970s espresso resin + cream dial window</p>
+      </div>
+      <div class="ball b-bakelite" data-ball>
+        <div class="win"><span class="ans">CALL IT. GRAB FRIES.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>4 · Sea-Glass Jade</h2>
+        <p>Deep translucent emerald + glowing mint fluid porthole</p>
+      </div>
+      <div class="ball b-jade" data-ball>
+        <div class="win"><span class="ans">COUNT ON IT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage dark-stage">
+      <div class="meta">
+        <h2>5 · Ceramic &amp; Brass</h2>
+        <p>Matte stone-white orb + chamfered brass bezel</p>
+      </div>
+      <div class="ball b-ceramic" data-ball>
+        <div class="win"><span class="ans">SLEEP ON IT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>6 · Honey Amber</h2>
+        <p>Warm translucent tortoise resin + smoked glass</p>
+      </div>
+      <div class="ball b-amber" data-ball>
+        <div class="win"><span class="ans">GO FOR IT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>7 · Y2K Glacier Ice</h2>
+        <p>2000s translucent Bondi-blue shell + frosty rim</p>
+      </div>
+      <div class="ball b-glacier" data-ball>
+        <div class="win"><span class="ans">HARD YES.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>8 · Field Watch Olive</h2>
+        <p>Anodized olive casing + vintage radium-cream text</p>
+      </div>
+      <div class="ball b-field" data-ball>
+        <div class="win"><span class="ans">NOT TONIGHT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>9 · Oxblood &amp; Ivory</h2>
+        <p>Deep burgundy billiard lacquer + ivory ring</p>
+      </div>
+      <div class="ball b-oxblood" data-ball>
+        <div class="win"><span class="ans">ONE MORE SPOT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+
+    <div class="stage dark-stage">
+      <div class="meta">
+        <h2>10 · Liquid Chrome</h2>
+        <p>High-polish mercury mirror sphere + jet glass</p>
+      </div>
+      <div class="ball b-chrome" data-ball>
+        <div class="win"><span class="ans">SKIP IT.</span></div>
+      </div>
+      <span class="hint">Tap ball to shake</span>
+    </div>
+  </main>
+
+  <script>
+    const lines = ["HARD YES.", "SKIP IT.", "ONE MORE SPOT.", "CALL IT. GRAB FRIES.", "COUNT ON IT.", "NOT TONIGHT.", "SLEEP ON IT.", "GO FOR IT."];
+    document.querySelectorAll("[data-ball]").forEach(ball => {
+      ball.addEventListener("click", () => {
+        const ans = ball.querySelector(".ans");
+        let next = ans.textContent;
+        while (next === ans.textContent) next = lines[Math.floor(Math.random() * lines.length)];
+        ball.classList.remove("rolling");
+        void ball.offsetWidth;
+        ball.classList.add("rolling");
+        setTimeout(() => {
+          ans.textContent = next;
+          ball.classList.remove("rolling");
+        }, 420);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gut Check — Virality Loops (#1, #2, #3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0e1016;
+    color: #f4f4f6;
+    min-height: 100vh;
+    padding: 32px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .page-head {
+    text-align: center;
+    max-width: 760px;
+  }
+  .page-head h1 {
+    font-family: "Josefin Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #93c5fd;
+    margin-bottom: 8px;
+  }
+  .page-head p {
+    font-size: 13.5px;
+    color: rgba(226, 232, 240, 0.72);
+    line-height: 1.5;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 28px;
+    width: 100%;
+    max-width: 1140px;
+    align-items: start;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .col-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(191, 219, 254, 0.8);
+    background: rgba(30, 41, 72, 0.55);
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    padding: 6px 14px;
+    border-radius: 99px;
+  }
+  .col-note {
+    font-size: 12.5px;
+    color: rgba(226, 232, 240, 0.68);
+    text-align: center;
+    max-width: 320px;
+    line-height: 1.45;
+  }
+
+  /* Phone Frame */
+  .phone {
+    width: 336px;
+    height: 640px;
+    border-radius: 44px;
+    padding: 20px 20px 22px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 55%, #060913 100%);
+    box-shadow: 0 28px 60px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(147,197,253,0.14);
+  }
+  .island {
+    width: 96px; height: 24px;
+    background: #04060c;
+    border-radius: 99px;
+    margin: 0 auto 8px;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .brand {
+    font-family: "Josefin Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #f4f4f6;
+  }
+  .chip-sm {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(180deg, rgba(42, 60, 102, 0.52) 0%, rgba(22, 33, 58, 0.58) 100%);
+    border: 1px solid rgba(147, 197, 253, 0.24);
+    color: #e2e8f0;
+  }
+
+  /* #1: 2-Player Settle It UI */
+  .versus-card {
+    background: rgba(13, 20, 40, 0.62);
+    border: 1px solid rgba(147, 197, 253, 0.18);
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .versus-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .player-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(147, 197, 253, 0.15);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .player-box.active {
+    border-color: rgba(147, 197, 253, 0.55);
+    background: rgba(59, 130, 246, 0.14);
+  }
+  .p-name {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(191, 219, 254, 0.72);
+    text-transform: uppercase;
+  }
+  .p-pick {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-top: 2px;
+  }
+  .vs-badge {
+    font-size: 10px;
+    font-weight: 800;
+    color: rgba(147, 197, 253, 0.65);
+    letter-spacing: 0.08em;
+  }
+  .quick-chips {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .q-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(147, 197, 253, 0.14);
+    color: rgba(226, 232, 240, 0.8);
+    cursor: pointer;
+  }
+  .q-chip:hover { background: rgba(59, 130, 246, 0.18); }
+
+  /* Mini Ball */
+  .mini-ball {
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(191, 219, 254, 0.24);
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 36% 30%, #3d4049 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.22),
+      inset 0 -14px 22px rgba(0,0,0,0.88),
+      0 0 30px rgba(147, 197, 253, 0.14),
+      0 18px 30px rgba(0,0,0,0.6);
+  }
+  .mini-porthole {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #183a7a 0%, #0a1836 60%, #040917 100%);
+    border: 1.5px solid rgba(191, 219, 254, 0.32);
+    box-shadow: inset 0 8px 18px rgba(0,0,0,0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    gap: 6px;
+  }
+  .porthole-kicker {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(191, 219, 254, 0.72);
+    text-transform: uppercase;
+  }
+  .porthole-main {
+    font-size: 16px;
+    font-weight: 800;
+    color: #eef4ff;
+    line-height: 1.15;
+    text-shadow: 0 1px 12px rgba(147,197,253,0.4);
+  }
+  .pips {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .pip {
+    width: 18px; height: 18px;
+    border-radius: 99px;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    background: rgba(147, 197, 253, 0.22);
+    color: #e0f2fe;
+    border: 1px solid rgba(186, 230, 253, 0.35);
+  }
+  .pip.win {
+    background: #e0f2fe;
+    color: #0b1020;
+    border-color: #ffffff;
+  }
+
+  .indigo-btn {
+    width: 100%;
+    height: 46px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(42, 60, 102, 0.76) 0%, rgba(22, 33, 58, 0.84) 100%);
+    border: 1px solid rgba(147, 197, 253, 0.34);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 8px 18px rgba(0,0,0,0.42);
+  }
+
+  /* #2: Share Sheet with Optional Question Stamp */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 7, 16, 0.65);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+  }
+  .share-sheet {
+    background: linear-gradient(180deg, #161f36 0%, #0d1324 100%);
+    border: 1px solid rgba(147, 197, 253, 0.24);
+    border-radius: 26px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 -12px 34px rgba(0,0,0,0.6);
+  }
+  .sheet-grab {
+    width: 34px; height: 4px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.2);
+    margin: 0 auto;
+  }
+  .sheet-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(191, 219, 254, 0.78);
+    text-align: center;
+  }
+  .stamp-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stamp-input {
+    width: 100%;
+    background: rgba(7, 11, 22, 0.78);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+  }
+  .stamp-input::placeholder { color: rgba(226, 232, 240, 0.38); }
+  .mini-preview-card {
+    background: radial-gradient(circle at 50% 20%, #1a2748 0%, #090e1c 85%);
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mini-preview-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.3;
+  }
+  .mini-preview-v {
+    font-size: 16px;
+    font-weight: 800;
+    color: #bae6fd;
+    letter-spacing: 0.03em;
+  }
+
+  /* #3: 1080x1350 Share Card Mock */
+  .receipt-card {
+    width: 336px;
+    height: 420px; /* exact 4:5 (1080x1350) aspect ratio */
+    border-radius: 24px;
+    padding: 22px 22px 18px;
+    background: radial-gradient(circle at 50% 26%, #1c2a4d 0%, #0b1122 58%, #050812 100%);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .receipt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .seal-pill {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(186, 230, 253, 0.12);
+    border: 1px solid rgba(186, 230, 253, 0.34);
+    color: #e0f2fe;
+  }
+  .receipt-q {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: rgba(248, 250, 252, 0.92);
+    text-align: center;
+    line-height: 1.3;
+    padding: 0 8px;
+  }
+  .receipt-orb {
+    width: 144px;
+    height: 144px;
+    margin: 0 auto;
+    border-radius: 50%;
+    padding: 18px;
+    border: 1px solid rgba(191, 219, 254, 0.28);
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 36% 30%, #3d4049 0%, #1d1f24 48%, #07080a 100%);
+    box-shadow: 0 0 32px rgba(147, 197, 253, 0.2), 0 14px 26px rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .receipt-porthole {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #1a438a 0%, #091633 65%, #040917 100%);
+    border: 1.5px solid #e0f2fe;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.9), 0 0 16px rgba(186, 230, 253, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+  }
+  .receipt-verdict {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+    text-shadow: 0 1px 10px rgba(147,197,253,0.55);
+  }
+  .receipt-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(191, 219, 254, 0.85);
+    letter-spacing: 0.08em;
+  }
+  .dispute-banner {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.22) 0%, rgba(30, 58, 138, 0.34) 100%);
+    border: 1px dashed rgba(186, 230, 253, 0.55);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dispute-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dispute-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #e0f2fe;
+  }
+  .dispute-sub {
+    font-size: 10.5px;
+    color: rgba(226, 232, 240, 0.72);
+  }
+  .dispute-cta {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 99px;
+    background: #e0f2fe;
+    color: #0b1020;
+    white-space: nowrap;
+  }
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+  }
+  .t-btn {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    background: rgba(255,255,255,0.05);
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+  .t-btn.active {
+    background: #e0f2fe;
+    color: #0b1020;
+    border-color: #e0f2fe;
+  }
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>GUT CHECK · VIRALITY LOOPS</h1>
+    <p>Interactive design mocks for <strong>#1 Settle It (2-Player Pass-the-Phone)</strong>, <strong>#2 Custom Inside-Joke Stamp</strong>, and <strong>#3 "Disputed? 2–1" Challenge Receipt</strong> (4:5 export card).</p>
+  </div>
+
+  <div class="grid">
+    <!-- #1: Settle It (2-Player) -->
+    <div class="col">
+      <div class="col-label">#1 · Settle It (2-Player Mode)</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="top-bar">
+            <span class="brand">GUT CHECK</span>
+            <span class="chip-sm">⚔ 2-PLAYER · BO3</span>
+          </div>
+        </div>
+
+        <div class="versus-card">
+          <div class="versus-row">
+            <div class="player-box active">
+              <div class="p-name">PARTH</div>
+              <div class="p-pick" id="p1Pick">Thai Food</div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="player-box">
+              <div class="p-name">ALEX</div>
+              <div class="p-pick" id="p2Pick">Tacos</div>
+            </div>
+          </div>
+          <div class="quick-chips">
+            <span class="q-chip" onclick="setMatch('Thai Food','Tacos')">Thai vs Tacos</span>
+            <span class="q-chip" onclick="setMatch('One More','Go Home')">One More vs Home</span>
+            <span class="q-chip" onclick="setMatch('Uber','Walk')">Uber vs Walk</span>
+          </div>
+        </div>
+
+        <div class="mini-ball">
+          <div class="mini-porthole">
+            <div class="porthole-kicker">ROUND 3 · FINAL</div>
+            <div class="porthole-main" id="winnerText">PARTH WINS<br>THAI FOOD.</div>
+            <div class="pips">
+              <span class="pip win">P</span>
+              <span class="pip">A</span>
+              <span class="pip win">P</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="indigo-btn" onclick="alert('Exports 1080x1350: OFFICIAL RULING — PARTH WINS (2–1)')">SEND RULING ↑</button>
+          <div style="text-align:center; font-size:11px; color:rgba(226,232,240,0.55);">Both players tap or shake together · Zero backend</div>
+        </div>
+      </div>
+      <div class="col-note">Lives as a lightweight <strong>⚔ 2-Player</strong> option inside Feeling Lucky (or top-bar chip). Winning a 2–1 series creates instant bragging-rights screenshots.</div>
+    </div>
+
+    <!-- #2: Custom Inside-Joke Stamp -->
+    <div class="col">
+      <div class="col-label">#2 · Custom Inside-Joke Stamp</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="top-bar">
+            <span class="brand">GUT CHECK</span>
+            <span class="chip-sm">↑ Share</span>
+          </div>
+        </div>
+
+        <div class="mini-ball" style="opacity:0.4;">
+          <div class="mini-porthole">
+            <div class="porthole-main">HARD YES.</div>
+          </div>
+        </div>
+
+        <div class="sheet-backdrop">
+          <div class="share-sheet">
+            <div class="sheet-grab"></div>
+            <div class="sheet-title">Stamp Your Receipt (Optional)</div>
+            <div class="stamp-input-wrap">
+              <input class="stamp-input" id="stampInput" type="text" maxlength="64" placeholder="What did you ask? (e.g. Text my ex?)" value="Should I text my ex tonight?" oninput="document.getElementById('liveStampQ').textContent = this.value || 'Official Gut Check'" />
+              <div class="quick-chips" style="justify-content:flex-start;">
+                <span class="q-chip" onclick="useStamp('Should I text my ex tonight?')">Text my ex?</span>
+                <span class="q-chip" onclick="useStamp('One more round before Uber?')">One more round?</span>
+                <span class="q-chip" onclick="useStamp('Quit my job tomorrow?')">Quit tomorrow?</span>
+              </div>
+            </div>
+            <div class="mini-preview-card">
+              <div style="font-size:9px; letter-spacing:0.14em; color:#93c5fd; font-weight:800;">OFFICIAL RULING · LIVE PREVIEW</div>
+              <div class="mini-preview-q" id="liveStampQ">Should I text my ex tonight?</div>
+              <div class="mini-preview-v">PROTECT YOUR PEACE.</div>
+            </div>
+            <button class="indigo-btn">SHARE TO iMESSAGE / STORIES ↑</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Keeps the <strong>Classic</strong> roll 1-tap and uncluttered—only asks for the inside-joke question inside the Share Sheet right before sending.</div>
+    </div>
+
+    <!-- #3: Mock of Disputed Receipt -->
+    <div class="col">
+      <div class="col-label">#3 · "Disputed? 2–1" Challenge Card</div>
+      <div class="toggle-row">
+        <button class="t-btn active" id="modeSoloBtn" onclick="setReceiptMode('solo')">Solo 2–1 Disputed</button>
+        <button class="t-btn" id="mode2pBtn" onclick="setReceiptMode('2p')">2-Player Winner</button>
+      </div>
+
+      <div class="receipt-card">
+        <div class="receipt-top">
+          <span class="brand" style="font-size:13px;">GUT CHECK</span>
+          <span class="seal-pill" id="sealText">OFFICIAL RULING</span>
+        </div>
+
+        <div class="receipt-q" id="recQ">“Should we go to the next spot?”</div>
+
+        <div class="receipt-orb">
+          <div class="receipt-porthole">
+            <div class="receipt-verdict" id="recV">ONE MORE<br>SPOT.</div>
+          </div>
+        </div>
+
+        <div class="receipt-score" id="recScore">
+          <div class="pips" style="margin:0;">
+            <span class="pip win">✓</span>
+            <span class="pip">✕</span>
+            <span class="pip win">✓</span>
+          </div>
+          <span>DECIDED 2–1</span>
+        </div>
+
+        <div class="dispute-banner" id="disputeBanner">
+          <div class="dispute-left">
+            <div class="dispute-title" id="dispTitle">CLOSE CALL · 2–1</div>
+            <div class="dispute-sub" id="dispSub">Disagree with the ball?</div>
+          </div>
+          <div class="dispute-cta" id="dispCta">DEMAND BEST OF 5 →</div>
+        </div>
+      </div>
+      <div class="col-note">Actual <strong>4:5 (1080×1350)</strong> export card. The dashed casino-ticket footer turns a split 2–1 decision into a direct dare for the group chat.</div>
+    </div>
+  </div>
+
+  <script>
+    function setMatch(a, b) {
+      document.getElementById('p1Pick').textContent = a;
+      document.getElementById('p2Pick').textContent = b;
+      document.getElementById('winnerText').innerHTML = 'PARTH WINS<br>' + a.toUpperCase() + '.';
+    }
+    function useStamp(txt) {
+      document.getElementById('stampInput').value = txt;
+      document.getElementById('liveStampQ').textContent = txt;
+    }
+    function setReceiptMode(m) {
+      document.getElementById('modeSoloBtn').classList.toggle('active', m === 'solo');
+      document.getElementById('mode2pBtn').classList.toggle('active', m === '2p');
+      if (m === 'solo') {
+        document.getElementById('sealText').textContent = 'OFFICIAL RULING';
+        document.getElementById('recQ').textContent = '“Should we go to the next spot?”';
+        document.getElementById('recV').innerHTML = 'ONE MORE<br>SPOT.';
+        document.getElementById('recScore').innerHTML = '<div class="pips" style="margin:0;"><span class="pip win">✓</span><span class="pip">✕</span><span class="pip win">✓</span></div><span>DECIDED 2–1</span>';
+        document.getElementById('dispTitle').textContent = 'CLOSE CALL · 2–1';
+        document.getElementById('dispSub').textContent = 'Disagree with the ball?';
+        document.getElementById('dispCta').textContent = 'DEMAND BEST OF 5 →';
+      } else {
+        document.getElementById('sealText').textContent = 'SETTLED · 2P';
+        document.getElementById('recQ').textContent = 'Parth (Thai) vs. Alex (Tacos)';
+        document.getElementById('recV').innerHTML = 'PARTH WINS<br>THAI FOOD.';
+        document.getElementById('recScore').innerHTML = '<div class="pips" style="margin:0;"><span class="pip win">P</span><span class="pip">A</span><span class="pip win">P</span></div><span>BEST OF 3 · 2–1</span>';
+        document.getElementById('dispTitle').textContent = 'REMATCH?';
+        document.getElementById('dispSub').textContent = 'Alex owes Parth Thai food';
+        document.getElementById('dispCta').textContent = 'RUN BEST OF 5 →';
+      }
+    }
+  </script>
+</body>
+</html>

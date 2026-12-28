@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>4 Share Button Style &amp; Animation Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #111114; color: #f4f4f6;
+    padding: 32px 24px 64px; min-height: 100vh;
+  }
+  header {
+    max-width: 1400px; margin: 0 auto 28px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; margin-top: 4px; }
+  .trigger-bar { display: flex; gap: 8px; }
+  .trigger-bar button {
+    border: 1px solid #30303a; background: #1d1d22; color: #f4f4f6;
+    font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  }
+  .trigger-bar button.primary { background: #e0f2fe; color: #0b1020; border-color: #e0f2fe; }
+
+  .grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 26px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 310px; width: 100%; }
+  .col-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbd5e1; }
+  .col-note { font-size: 12px; color: #82828d; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 300px; height: 620px; border-radius: 42px;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 55%, #060913 100%);
+    color: #f8fafc; position: relative; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1.5px rgba(255,255,255,0.12);
+    display: flex; flex-direction: column;
+  }
+  .island {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 90px; height: 24px; border-radius: 99px; background: #080a10; z-index: 30;
+  }
+  .stars { position: absolute; top: 0; left: 0; right: 0; height: 48%; pointer-events: none; z-index: 2; }
+  .star { position: absolute; border-radius: 99px; background: #fff; opacity: 0.55; }
+
+  .top-bar { padding: 48px 20px 8px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+  .brand { font-size: 12px; font-weight: 850; letter-spacing: 0.08em; }
+  .actions { display: flex; align-items: center; gap: 6px; }
+  .gear { color: rgba(244,244,246,0.75); font-size: 16px; width: 32px; height: 32px; display: grid; place-items: center; }
+
+  /* 1. Indigo Glass Pill + Pop */
+  .sh-1 {
+    display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
+    border-radius: 99px; font-size: 10.5px; font-weight: 700; color: #f8fafc;
+    background: linear-gradient(180deg, rgba(42,60,102,0.52), rgba(22,33,58,0.58));
+    border: 1px solid rgba(147,197,253,0.22);
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .sh-1.win {
+    background: linear-gradient(180deg, rgba(59,130,246,0.58), rgba(30,58,138,0.75));
+    border-color: rgba(186,230,253,0.7);
+    box-shadow: 0 0 16px rgba(96,165,250,0.45);
+    transform: scale(1.06);
+  }
+
+  /* 2. Borderless Icon + Arrow Bounce */
+  .sh-2 {
+    width: 32px; height: 32px; border-radius: 99px; border: none; background: transparent;
+    color: rgba(248,250,252,0.88); display: grid; place-items: center; cursor: pointer;
+  }
+  .sh-2.win svg { color: #93c5fd; animation: arrowBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes arrowBounce {
+    0%   { transform: translateY(0); }
+    35%  { transform: translateY(-5px) scale(1.15); }
+    65%  { transform: translateY(1px); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  /* 3. Shimmering Pill (Single Sheen Sweep on Win) */
+  .sh-3 {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
+    border-radius: 99px; font-size: 10.5px; font-weight: 700; color: #f8fafc;
+    background: rgba(10,15,30,0.58); border: 1px solid rgba(147,197,253,0.22); cursor: pointer;
+  }
+  .sh-3::after {
+    content: ""; position: absolute; top: -40%; left: -80%; width: 55%; height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(224,242,254,0.45), transparent);
+    transform: rotate(22deg); pointer-events: none;
+  }
+  .sh-3.win::after { animation: shSheen 0.85s ease forwards; }
+  @keyframes shSheen { 0% { left: -70%; } 100% { left: 135%; } }
+
+  /* 4. Expanding Pill (Icon -> "↑ Share" on Win) */
+  .sh-4 {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0px;
+    height: 28px; width: 28px; padding: 0; overflow: hidden;
+    border-radius: 99px; font-size: 10.5px; font-weight: 700; color: #f8fafc;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(147,197,253,0.18);
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), padding 0.34s ease, gap 0.34s ease, background 0.25s ease;
+    cursor: pointer;
+  }
+  .sh-4 .lbl { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.34s ease, opacity 0.25s ease; }
+  .sh-4.win {
+    width: 72px; padding: 0 10px; gap: 5px;
+    background: linear-gradient(180deg, rgba(42,60,102,0.72), rgba(22,33,58,0.82));
+    border-color: rgba(147,197,253,0.45);
+  }
+  .sh-4.win .lbl { max-width: 44px; opacity: 1; }
+
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .ball {
+    width: 222px; height: 222px; border-radius: 50%; padding: 28px;
+    border: 1px solid rgba(191,219,254,0.24);
+    background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 34%), radial-gradient(circle at 36% 30%, #3d4049 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.22), inset 0 -16px 26px rgba(0,0,0,0.88), 0 0 36px rgba(147,197,253,0.16), 0 22px 36px rgba(0,0,0,0.62);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .porthole {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #19263a 0%, #0d1522 62%, #05080e 100%);
+    border: 3px solid #2e333e; box-shadow: inset 0 10px 22px rgba(0,0,0,0.94), 0 1px 0 rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #eef4ff; text-shadow: 0 1px 12px rgba(147,197,253,0.38);
+  }
+  .dock { padding: 4px 20px 22px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+  .cta {
+    width: 100%; height: 46px; border-radius: 99px;
+    background: linear-gradient(180deg, rgba(42,60,102,0.74) 0%, rgba(22,33,58,0.82) 100%);
+    border: 1px solid rgba(147,197,253,0.34); color: #f8fafc; font-size: 13px; font-weight: 750; letter-spacing: 0.04em;
+  }
+  .toggle {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: rgba(10,15,30,0.56); border: 1px solid rgba(147,197,253,0.09); border-radius: 99px; padding: 3px;
+  }
+  .toggle span { text-align: center; font-size: 11px; font-weight: 700; padding: 7px 0; color: rgba(226,232,240,0.74); }
+  .toggle span.on {
+    background: linear-gradient(180deg, rgba(42,60,102,0.52) 0%, rgba(22,33,58,0.58) 100%);
+    border: 1px solid rgba(147,197,253,0.22); border-radius: 99px; color: #f8fafc;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>4 Share Button Style &amp; Animation Options</h1>
+      <p>Click <strong>Trigger Series Win</strong> to watch each Share button animate in the top-right.</p>
+    </div>
+    <div class="trigger-bar">
+      <button id="resetBtn">Normal Roll</button>
+      <button class="primary" id="winBtn">Trigger Series Win</button>
+    </div>
+  </header>
+  <main class="grid">
+    <div class="col">
+      <div class="col-title">1 · Indigo Pill + Glow Pop</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><button class="sh-1" data-sh>↑ Share</button><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock"><button class="cta">SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Always clear; scales up with ice-blue glow on a series win.</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">2 · Borderless + Arrow Bounce</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><button class="sh-2" data-sh><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock"><button class="cta">SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Matches ⚙ seamlessly; arrow bounces upward when a series finishes.</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">3 · Shimmering Pill</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><button class="sh-3" data-sh>↑ Share</button><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock"><button class="cta">SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Subtle single light sheen sweeps across the pill on series win.</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">4 · Expanding Pill (↑ → ↑ Share)</div>
+      <div class="phone">
+        <div class="island"></div><div class="stars"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><button class="sh-4" data-sh><span>↑</span><span class="lbl">Share</span></button><span class="gear">⚙</span></div></div>
+        <div class="stage"><div class="ball"><div class="porthole">HARD YES.</div></div></div>
+        <div class="dock"><button class="cta">SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Minimal icon on Roll #1; smoothly expands into "↑ Share" on series win.</div>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll(".stars").forEach(el => {
+      for (let i = 0; i < 24; i++) {
+        const s = document.createElement("span"); s.className = "star";
+        const sz = 1 + Math.random() * 1.8; s.style.width = sz + "px"; s.style.height = sz + "px";
+        s.style.left = (6 + Math.random() * 88) + "%"; s.style.top = (6 + Math.random() * 86) + "%";
+        el.appendChild(s);
+      }
+    });
+    const shs = document.querySelectorAll("[data-sh]");
+    document.getElementById("winBtn").addEventListener("click", () => {
+      shs.forEach(s => { s.classList.remove("win"); void s.offsetWidth; s.classList.add("win"); });
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      shs.forEach(s => s.classList.remove("win"));
+    });
+  </script>
+</body>
+</html>

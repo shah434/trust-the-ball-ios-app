@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nostalgic Era UI Mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: #141416;
+    color: #eaeaea;
+    padding: 36px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1320px;
+    margin: 0 auto 30px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa2; }
+  .grid {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px;
+    justify-items: center;
+  }
+  .card-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+  }
+  .label {
+    font-size: 12px;
+    color: #b4b4bc;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .sub {
+    font-size: 12px;
+    color: #7c7c84;
+    text-align: center;
+  }
+
+  /* Common phone screen */
+  .phone {
+    width: 286px;
+    height: 580px;
+    border-radius: 38px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  .island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 84px;
+    height: 22px;
+    border-radius: 99px;
+    background: #09090b;
+    z-index: 20;
+  }
+  .clickable { cursor: pointer; transition: transform 0.1s ease; }
+  .clickable:active { transform: scale(0.96); }
+
+  /* =========================================================
+     1) 2003 — Brushed Aluminum & Aqua Gel (Early iTunes Era)
+     ========================================================= */
+  .era-2003 {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.04) 0px,
+        rgba(255,255,255,0.04) 1px,
+        rgba(0,0,0,0.03) 1px,
+        rgba(0,0,0,0.03) 2px
+      ),
+      linear-gradient(180deg, #dcdfe3 0%, #c1c6cc 18%, #b3b9c0 55%, #a2a8b0 100%);
+    color: #1f2226;
+    font-family: "Lucida Grande", "Segoe UI", -apple-system, sans-serif;
+  }
+  .e03-top {
+    padding: 46px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.22);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .e03-title-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .e03-brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2f343a;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    letter-spacing: 0.03em;
+  }
+  .e03-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #4b525a;
+    padding: 2px 7px;
+    border-radius: 99px;
+    border: 1px solid rgba(0,0,0,0.2);
+    background: rgba(255,255,255,0.35);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .e03-seg {
+    display: flex;
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid #6c727a;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.65), inset 0 1px 2px rgba(0,0,0,0.2);
+    background: linear-gradient(180deg, #b8bec5, #d5d9de);
+  }
+  .e03-seg span {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 14px;
+    color: #2c3136;
+  }
+  .e03-seg span.active {
+    background: linear-gradient(180deg, #74b2f6 0%, #3779d4 52%, #2b65be 100%);
+    color: #fff;
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
+  }
+  .e03-body {
+    flex: 1;
+    padding: 28px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .e03-lcd {
+    width: 100%;
+    background: linear-gradient(180deg, #dce1cb 0%, #e9edda 45%, #e3e8d2 100%);
+    border: 1px solid #686d5f;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 6px rgba(45,50,36,0.25), 0 1px 0 rgba(255,255,255,0.7);
+    padding: 24px 16px;
+    text-align: center;
+  }
+  .e03-lcd-meta {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: #555a49;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .e03-answer {
+    font-size: 20px;
+    font-weight: 700;
+    color: #21251c;
+    letter-spacing: 0.01em;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .e03-bar-wrap {
+    margin-top: 20px;
+    height: 8px;
+    border-radius: 99px;
+    background: #c2c7b1;
+    border: 1px solid #8a8f7a;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .e03-bar {
+    height: 100%;
+    width: 72%;
+    background: linear-gradient(180deg, #565b4a, #2c3024);
+    transition: width 0.35s ease;
+  }
+  .e03-sub {
+    margin-top: 8px;
+    font-size: 10px;
+    color: #4f5443;
+    font-weight: 600;
+  }
+  .e03-cta {
+    width: 100%;
+    border: 1px solid #1e4b8f;
+    border-radius: 99px;
+    padding: 13px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
+    background: linear-gradient(180deg, #8ec7ff 0%, #3d89e8 48%, #1d64cc 52%, #479bff 100%);
+    box-shadow: 0 4px 12px rgba(24,72,140,0.35), inset 0 1px 0 rgba(255,255,255,0.65);
+    letter-spacing: 0.04em;
+  }
+  .e03-foot {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    padding-top: 4px;
+  }
+  .e03-round {
+    font-size: 11px;
+    font-weight: 700;
+    color: #2f343a;
+    padding: 7px 18px;
+    border-radius: 99px;
+    border: 1px solid #72777e;
+    background: linear-gradient(180deg, #f1f3f5, #c4c9cf);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.65), inset 0 1px 0 #fff;
+  }
+
+  /* =========================================================
+     2) 1984 — Platinum 1-Bit Desktop Window
+     ========================================================= */
+  .era-1984 {
+    background-color: #d6d6d6;
+    background-image:
+      linear-gradient(45deg, #bdbdbd 25%, transparent 25%),
+      linear-gradient(-45deg, #bdbdbd 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #bdbdbd 75%),
+      linear-gradient(-45deg, transparent 75%, #bdbdbd 75%);
+    background-size: 4px 4px;
+    background-position: 0 0, 0 2px, 2px -2px, -2px 0px;
+    padding: 48px 16px 26px;
+    font-family: "Courier New", Courier, monospace;
+    color: #000;
+  }
+  .e84-win {
+    flex: 1;
+    background: #fff;
+    border: 2px solid #000;
+    box-shadow: 4px 4px 0 #000;
+    display: flex;
+    flex-direction: column;
+  }
+  .e84-bar {
+    height: 28px;
+    border-bottom: 2px solid #000;
+    background: repeating-linear-gradient(
+      0deg,
+      #fff 0px, #fff 2px,
+      #000 2px, #000 3px
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .e84-close {
+    position: absolute;
+    left: 7px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border: 1.5px solid #000;
+  }
+  .e84-title {
+    background: #fff;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .e84-inner {
+    flex: 1;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .e84-tabs {
+    display: flex;
+    border: 1.5px solid #000;
+  }
+  .e84-tabs span {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 12px;
+  }
+  .e84-tabs span.active {
+    background: #000;
+    color: #fff;
+  }
+  .e84-box {
+    width: 100%;
+    border: 1.5px solid #000;
+    padding: 28px 12px;
+    text-align: center;
+    background: #fff;
+  }
+  .e84-answer {
+    font-size: 18px;
+    font-weight: 700;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.25;
+  }
+  .e84-bar-wrap {
+    margin-top: 18px;
+    height: 12px;
+    border: 1.5px solid #000;
+    padding: 2px;
+  }
+  .e84-fill {
+    height: 100%;
+    width: 72%;
+    background: repeating-linear-gradient(
+      90deg,
+      #000 0px, #000 4px,
+      #fff 4px, #fff 5px
+    );
+    transition: width 0.35s ease;
+  }
+  .e84-sub {
+    margin-top: 9px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .e84-btn-outer {
+    width: 100%;
+    border: 2.5px solid #000;
+    border-radius: 10px;
+    padding: 2px;
+  }
+  .e84-cta {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid #000;
+    border-radius: 7px;
+    padding: 11px 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: #000;
+  }
+  .e84-cta:active { background: #000; color: #fff; }
+  .e84-foot {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .e84-mini {
+    flex: 1;
+    border: 1.5px solid #000;
+    border-radius: 6px;
+    padding: 6px 0;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     3) 1995 — Olive-Green LCD Pocket Gadget
+     ========================================================= */
+  .era-1995 {
+    background: linear-gradient(180deg, #dcd9cf 0%, #c9c5b9 100%);
+    color: #2c2d27;
+    padding: 46px 18px 26px;
+    justify-content: space-between;
+    font-family: "Courier New", Courier, monospace;
+  }
+  .e95-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+  }
+  .e95-brand { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: #393a32; }
+  .e95-model { font-size: 9px; font-weight: 700; color: #5b5c51; border: 1px solid #8a877c; padding: 2px 6px; border-radius: 3px; }
+  .e95-switch {
+    margin: 12px auto 0;
+    display: inline-flex;
+    background: #aaa69a;
+    border-radius: 6px;
+    padding: 3px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.22);
+    gap: 3px;
+  }
+  .e95-switch span {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 4px;
+    color: #414239;
+  }
+  .e95-switch span.active {
+    background: #e9e6dc;
+    color: #1f2218;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .e95-bezel {
+    background: #67685e;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .e95-lcd {
+    background: linear-gradient(155deg, #a7b48b 0%, #96a47a 60%, #8e9c72 100%);
+    border-radius: 6px;
+    padding: 16px 14px 20px;
+    border: 2px solid #49523b;
+    box-shadow: inset 0 2px 10px rgba(34,42,24,0.3);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .e95-lcd::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 40%);
+    pointer-events: none;
+  }
+  .e95-status {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(34,42,24,0.75);
+    margin-bottom: 24px;
+  }
+  .e95-answer {
+    font-size: 19px;
+    font-weight: 900;
+    color: #1f2715;
+    letter-spacing: 0.04em;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 1px 1px 0 rgba(31,39,21,0.12);
+  }
+  .e95-segs {
+    margin-top: 22px;
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+  }
+  .e95-segs i {
+    display: block;
+    width: 14px;
+    height: 9px;
+    border-radius: 1px;
+    background: rgba(31,39,21,0.12);
+  }
+  .e95-segs i.on { background: #1f2715; }
+  .e95-sub {
+    margin-top: 10px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #242d1a;
+  }
+  .e95-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .e95-cta {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 0;
+    background: linear-gradient(180deg, #eb6a42 0%, #d4512c 100%);
+    color: #fffaf5;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    box-shadow: 0 4px 0 #933217, 0 6px 14px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .e95-cta:active { transform: translateY(2px); box-shadow: 0 2px 0 #933217; }
+  .e95-row {
+    display: flex;
+    gap: 10px;
+  }
+  .e95-mini {
+    flex: 1;
+    border-radius: 8px;
+    padding: 9px 0;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #f3f1ea;
+    background: linear-gradient(180deg, #5e6058, #44453f);
+    box-shadow: 0 3px 0 #2d2e29, inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  /* =========================================================
+     4) 2008 — Glossy Silver & Reflective Stage (Cover Flow)
+     ========================================================= */
+  .era-2008 {
+    background: linear-gradient(180deg, #1b1e23 0%, #0d0f12 68%, #14171c 100%);
+    color: #fff;
+    font-family: "Lucida Grande", -apple-system, sans-serif;
+  }
+  .e08-top {
+    padding: 46px 16px 12px;
+    background: linear-gradient(180deg, #e7eaee 0%, #cfd4da 50%, #b7bec6 100%);
+    border-bottom: 1px solid #6b727a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .e08-top-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .e08-brand { font-size: 12px; font-weight: 700; color: #2d3238; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
+  .e08-pill-seg {
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #6f7680;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.7);
+  }
+  .e08-pill-seg span {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 12px;
+    color: #363c44;
+    background: linear-gradient(180deg, #eef0f3, #cdd2d8);
+  }
+  .e08-pill-seg span.active {
+    background: linear-gradient(180deg, #68a4ee, #3170c9);
+    color: #fff;
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
+  }
+  .e08-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 24px 0;
+    position: relative;
+  }
+  .e08-card {
+    width: 100%;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #e5e8ec 100%);
+    color: #1a1d21;
+    padding: 34px 18px 26px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65), inset 0 1px 0 #fff;
+    position: relative;
+    z-index: 2;
+  }
+  .e08-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 44%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0));
+    border-radius: 12px 12px 0 0;
+    pointer-events: none;
+  }
+  .e08-kicker {
+    font-size: 9px;
+    font-weight: 700;
+    color: #707782;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+  }
+  .e08-answer {
+    font-size: 20px;
+    font-weight: 700;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .e08-bar-wrap {
+    margin-top: 18px;
+    height: 8px;
+    border-radius: 99px;
+    background: #cfd4dc;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .e08-bar {
+    height: 100%;
+    width: 72%;
+    background: linear-gradient(180deg, #6cb2ff, #276fd1);
+    transition: width 0.35s ease;
+  }
+  .e08-sub { margin-top: 8px; font-size: 10px; font-weight: 600; color: #5b626c; }
+  .e08-reflect {
+    width: 100%;
+    height: 76px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(235,238,242,0.26) 0%, rgba(235,238,242,0) 78%);
+    margin-top: 4px;
+    filter: blur(0.4px);
+    position: relative;
+    overflow: hidden;
+  }
+  .e08-reflect::after {
+    content: "72% SAY YES";
+    position: absolute;
+    top: 12px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.22);
+    transform: scaleY(-1);
+  }
+  .e08-bottom {
+    padding: 14px 18px 24px;
+    background: linear-gradient(180deg, #d8dde3 0%, #b7bec6 100%);
+    border-top: 1px solid #6b727a;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .e08-cta {
+    width: 100%;
+    border: 1px solid #1e4b8f;
+    border-radius: 8px;
+    padding: 11px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.4);
+    background: linear-gradient(180deg, #74b2f6 0%, #3779d4 50%, #245fb8 51%, #3b82de 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .e08-row {
+    display: flex;
+    justify-content: space-around;
+    font-size: 11px;
+    font-weight: 700;
+    color: #363c44;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Nostalgic Era UI Mockups</h1>
+      <p>Tap <strong>SHAKE OR TAP</strong> or switch <strong>ANYTIME / EVENTS</strong> inside any screen to feel the loop.</p>
+    </div>
+    <p>Inspired by classic vintage OS &amp; gadget nostalgia · zero neon/sci-fi · zero Mattel look</p>
+  </header>
+
+  <main class="grid">
+    <!-- 2003 -->
+    <div class="card-wrap">
+      <div class="label">2003 · Brushed Metal &amp; Gel</div>
+      <div class="phone era-2003" data-era="2003">
+        <div class="island"></div>
+        <div class="e03-top">
+          <div class="e03-title-row">
+            <span class="e03-brand">ASK '03</span>
+            <span class="e03-badge">EST. 2003</span>
+          </div>
+          <div class="e03-seg">
+            <span class="active clickable" data-mode="any">ANYTIME</span>
+            <span class="clickable" data-mode="ev">EVENTS</span>
+          </div>
+        </div>
+        <div class="e03-body">
+          <div class="e03-lcd">
+            <div class="e03-lcd-meta">Signal Check · Ready</div>
+            <div class="e03-answer" data-out>OUTLOOK: SHARP</div>
+            <div class="e03-bar-wrap"><div class="e03-bar" data-bar></div></div>
+            <div class="e03-sub" data-sub>72% SAY YES · GUT CHECK</div>
+          </div>
+          <button class="e03-cta clickable" data-roll>SHAKE OR TAP</button>
+          <div class="e03-foot">
+            <span class="e03-round clickable">Share</span>
+            <span class="e03-round clickable">Era</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub">Early iTunes / OS X Aqua brushed aluminum + recessed LCD + gel button</div>
+    </div>
+
+    <!-- 1984 -->
+    <div class="card-wrap">
+      <div class="label">1984 · Platinum 1-Bit Window</div>
+      <div class="phone era-1984" data-era="1984">
+        <div class="island"></div>
+        <div class="e84-win">
+          <div class="e84-bar">
+            <div class="e84-close"></div>
+            <span class="e84-title">ASK '84</span>
+          </div>
+          <div class="e84-inner">
+            <div class="e84-tabs">
+              <span class="active clickable" data-mode="any">ANYTIME</span>
+              <span class="clickable" data-mode="ev">EVENTS</span>
+            </div>
+            <div class="e84-box">
+              <div class="e84-answer" data-out>OUTLOOK: SHARP</div>
+              <div class="e84-bar-wrap"><div class="e84-fill" data-bar></div></div>
+              <div class="e84-sub" data-sub>72% SAY YES</div>
+            </div>
+            <div class="e84-btn-outer">
+              <button class="e84-cta clickable" data-roll>SHAKE OR TAP</button>
+            </div>
+            <div class="e84-foot">
+              <span class="e84-mini clickable">Share</span>
+              <span class="e84-mini clickable">Era</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sub">Original 1-bit stippled desktop + striped title bar + hard drop shadow</div>
+    </div>
+
+    <!-- 1995 -->
+    <div class="card-wrap">
+      <div class="label">1995 · Olive LCD Pocket</div>
+      <div class="phone era-1995" data-era="1995">
+        <div class="island"></div>
+        <div>
+          <div class="e95-head">
+            <span class="e95-brand">PULSE-95</span>
+            <span class="e95-model">MODEL '95</span>
+          </div>
+          <div style="text-align:center;">
+            <div class="e95-switch">
+              <span class="active clickable" data-mode="any">ANYTIME</span>
+              <span class="clickable" data-mode="ev">EVENTS</span>
+            </div>
+          </div>
+        </div>
+        <div class="e95-bezel">
+          <div class="e95-lcd">
+            <div class="e95-status"><span>■ READY</span><span>BAT ●●●</span></div>
+            <div class="e95-answer" data-out>OUTLOOK: SHARP</div>
+            <div class="e95-segs" data-segs></div>
+            <div class="e95-sub" data-sub>72% YES · GUT CHECK</div>
+          </div>
+        </div>
+        <div class="e95-controls">
+          <button class="e95-cta clickable" data-roll>SHAKE OR TAP</button>
+          <div class="e95-row">
+            <span class="e95-mini clickable">SHARE</span>
+            <span class="e95-mini clickable">ERA</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub">Putty-grey handheld casing + reflective olive LCD + rubbery orange button</div>
+    </div>
+
+    <!-- 2008 -->
+    <div class="card-wrap">
+      <div class="label">2008 · Silver &amp; Reflective Stage</div>
+      <div class="phone era-2008" data-era="2008">
+        <div class="island"></div>
+        <div class="e08-top">
+          <div class="e08-top-row">
+            <span class="e08-brand">ASK '08</span>
+            <span class="e08-brand" style="opacity:0.65;">2008</span>
+          </div>
+          <div class="e08-pill-seg">
+            <span class="active clickable" data-mode="any">ANYTIME</span>
+            <span class="clickable" data-mode="ev">EVENTS</span>
+          </div>
+        </div>
+        <div class="e08-stage">
+          <div class="e08-card">
+            <div class="e08-kicker">SIGNAL CHECK</div>
+            <div class="e08-answer" data-out>OUTLOOK: SHARP</div>
+            <div class="e08-bar-wrap"><div class="e08-bar" data-bar></div></div>
+            <div class="e08-sub" data-sub>72% SAY YES · GUT CHECK</div>
+          </div>
+          <div class="e08-reflect"></div>
+        </div>
+        <div class="e08-bottom">
+          <button class="e08-cta clickable" data-roll>SHAKE OR TAP</button>
+          <div class="e08-row">
+            <span class="clickable">Share</span>
+            <span class="clickable">Era</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub">Late-2000s glossy chrome toolbar + Cover-Flow style mirror reflection</div>
+    </div>
+  </main>
+
+  <script>
+    const anyAnswers = [
+      ["OUTLOOK: SHARP", 72],
+      ["PLAY IT COOL", 54],
+      ["COUNT ON IT", 86],
+      ["NOT THIS WEEK", 28],
+      ["WAIT & WATCH", 48],
+      ["BETTER ODDS SOON", 66],
+      ["HARD PASS", 18],
+      ["FULL SEND", 91],
+    ];
+    const eventAnswers = [
+      ["AI PHONES IN 2027?", 78],
+      ["FED CUTS IN Q1?", 61],
+      ["BIG MOVIE BREAKOUT?", 69],
+      ["RETRO TECH COMEBACK?", 84],
+      ["EARLY SPRING 2027?", 43],
+    ];
+
+    function renderSegs(el, pct) {
+      if (!el) return;
+      const total = 12;
+      const on = Math.round((pct / 100) * total);
+      el.innerHTML = Array.from({length: total}, (_, i) =>
+        `<i class="${i < on ? 'on' : ''}"></i>`
+      ).join("");
+    }
+
+    document.querySelectorAll(".phone").forEach(phone => {
+      let mode = "any";
+      const out = phone.querySelector("[data-out]");
+      const bar = phone.querySelector("[data-bar]");
+      const sub = phone.querySelector("[data-sub]");
+      const segs = phone.querySelector("[data-segs]");
+      renderSegs(segs, 72);
+
+      function roll() {
+        const list = mode === "any" ? anyAnswers : eventAnswers;
+        const [txt, pct] = list[Math.floor(Math.random() * list.length)];
+        out.textContent = txt;
+        if (bar) bar.style.width = pct + "%";
+        renderSegs(segs, pct);
+        sub.textContent = `${pct}% SAY YES · ${mode === "any" ? "GUT CHECK" : "2027 EVENT"}`;
+      }
+
+      phone.querySelector("[data-roll]").addEventListener("click", roll);
+      phone.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          phone.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          roll();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

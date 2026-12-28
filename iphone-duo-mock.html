@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gut Check — iPhone Duo Dual-Screen Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0b0e14;
+    color: #f4f4f6;
+    min-height: 100vh;
+    padding: 28px 20px 60px;
+    display: flex; flex-direction: column; align-items: center; gap: 32px;
+  }
+  .head { text-align: center; max-width: 720px; }
+  .head h1 { font-family: "Josefin Sans", sans-serif; font-size: 16px; letter-spacing: 0.16em; color: #93c5fd; margin-bottom: 6px; }
+  .head p { font-size: 13px; color: rgba(226,232,240,0.72); line-height: 1.5; }
+  .section { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 980px; }
+  .tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 99px;
+    background: rgba(30,41,72,0.55); border: 1px solid rgba(147,197,253,0.22); color: #bfdbfe;
+  }
+  .note { font-size: 12.5px; color: rgba(226,232,240,0.62); text-align: center; max-width: 600px; line-height: 1.45; }
+
+  .brand { font-family: "Josefin Sans", sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 0.16em; color: #f8fafc; }
+  .ball {
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, #3f424c 0%, #191b22 48%, #06070a 92%);
+    border: 1px solid rgba(191,219,254,0.24);
+    box-shadow: inset 0 6px 14px rgba(255,255,255,0.24), inset 0 -14px 24px rgba(0,0,0,0.88), 0 0 34px rgba(147,197,253,0.14), 0 18px 34px rgba(0,0,0,0.65);
+    display: grid; place-items: center;
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease;
+  }
+  .ball.rolling { transform: rotate(8deg) scale(0.96); box-shadow: inset 0 6px 14px rgba(255,255,255,0.24), 0 0 46px rgba(147,197,253,0.42); }
+  .porthole {
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #193f86 0%, #091836 64%, #030712 100%);
+    border: 1.5px solid rgba(191,219,254,0.35);
+    box-shadow: inset 0 8px 18px rgba(0,0,0,0.9);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 14px; gap: 6px;
+  }
+  .verdict { font-size: 16px; font-weight: 800; color: #eef4ff; text-shadow: 0 1px 12px rgba(147,197,253,0.45); line-height: 1.15; }
+  .indigo-btn {
+    height: 44px; border-radius: 99px; width: 100%;
+    background: linear-gradient(180deg, rgba(42,60,102,0.82), rgba(22,33,58,0.90));
+    border: 1px solid rgba(147,197,253,0.34); color: #f8fafc;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+  }
+  .indigo-btn:active { transform: scale(0.97); }
+  .pips { display: flex; gap: 6px; }
+  .pip {
+    width: 22px; height: 22px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    display: grid; place-items: center;
+    background: rgba(51,65,85,0.8); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.22);
+  }
+  .pip.yes { background: #e0f2fe; color: #0b1020; border-color: #fff; }
+
+  /* 1. Front Cover Screen */
+  .cover-phone {
+    width: 256px; height: 470px; border-radius: 38px; padding: 18px 18px 20px;
+    background: radial-gradient(circle at 50% 28%, #172038 0%, #0b1020 58%, #060913 100%);
+    box-shadow: 0 24px 52px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(147,197,253,0.18);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  }
+
+  /* 2. Unfolded Inner Dual-Pane */
+  .unfolded {
+    width: 680px; max-width: 100%; height: 430px; border-radius: 34px;
+    background: radial-gradient(circle at 65% 40%, #172038 0%, #0b1020 58%, #060913 100%);
+    box-shadow: 0 30px 64px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(147,197,253,0.18);
+    display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden;
+  }
+  .hinge {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.55) 50%, rgba(255,255,255,0.03));
+    box-shadow: 0 0 18px rgba(0,0,0,0.65);
+  }
+  .pane { padding: 26px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  .pane-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: #93c5fd; }
+  .pane-q { font-size: 24px; font-weight: 750; line-height: 1.24; color: #f8fafc; margin-top: 8px; }
+  .history-card {
+    border-radius: 16px; padding: 12px 14px;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(147,197,253,0.14);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .hist-row { display: flex; justify-content: space-between; font-size: 12px; color: rgba(226,232,240,0.82); }
+  .hist-row strong { color: #e0f2fe; }
+
+  /* 3. Back / Outward-Facing Sync Pair */
+  .pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; align-items: center; }
+  .side-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.55; margin-bottom: 8px; text-align: center; }
+  .host-phone {
+    width: 280px; height: 470px; border-radius: 38px; padding: 18px 20px 20px;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 58%, #060913 100%);
+    box-shadow: 0 24px 52px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(147,197,253,0.18);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .back-screen {
+    width: 280px; height: 470px; border-radius: 38px; padding: 26px 22px;
+    background: radial-gradient(circle at 50% 42%, #1d3263 0%, #0a1228 60%, #040711 100%);
+    box-shadow: 0 24px 52px rgba(0,0,0,0.65), inset 0 0 0 1.5px rgba(186,230,253,0.28);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+    transition: background 0.4s ease;
+  }
+  .back-screen.flash {
+    background: radial-gradient(circle at 50% 45%, #274f9e 0%, #0c193a 58%, #040711 100%);
+    box-shadow: 0 0 50px rgba(147,197,253,0.28), inset 0 0 0 1.5px rgba(224,242,254,0.62);
+  }
+  .back-word {
+    font-size: 32px; font-weight: 850; line-height: 1.1; color: #f8fafc;
+    text-shadow: 0 2px 24px rgba(147,197,253,0.48);
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>GUT CHECK · iPHONE DUO CONCEPT</h1>
+    <p>Three hardware-native surfaces for a dual-screen / foldable iPhone—culminating in the outward-facing <strong>Table Reveal</strong>.</p>
+  </div>
+
+  <!-- 1. Front Cover Screen -->
+  <div class="section">
+    <div class="tag">1 · Front / Cover Screen (Pocket Mode)</div>
+    <div class="cover-phone">
+      <div class="brand">GUT CHECK</div>
+      <div class="ball" style="width:186px;height:186px;">
+        <div class="porthole" style="width:130px;height:130px;">
+          <div class="verdict">HARD<br>YES.</div>
+        </div>
+      </div>
+      <button class="indigo-btn" onclick="this.previousElementSibling.querySelector('.verdict').innerHTML=['HARD<br>YES.','SKIP<br>IT.','GO FOR<br>IT.'][Math.floor(Math.random()*3)]">SHAKE OR TAP</button>
+    </div>
+    <div class="note">Zero prompt chrome, zero toggles—instant pocket check without unfolding.</div>
+  </div>
+
+  <!-- 2. Unfolded Inner Display -->
+  <div class="section">
+    <div class="tag">2 · Unfolded Inner Display (Dual-Pane Table Mode)</div>
+    <div class="unfolded">
+      <div class="hinge"></div>
+      <div class="pane">
+        <div>
+          <div class="brand" style="margin-bottom:28px;">GUT CHECK</div>
+          <div class="pane-kicker">NIGHT OUT ▾ · ↻</div>
+          <div class="pane-q">Should we go to the next spot?</div>
+        </div>
+        <div class="history-card">
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;opacity:0.5;text-transform:uppercase;">Best of 3 · Live Tally</div>
+          <div class="hist-row"><span>Roll 1</span><strong>ONE MORE SPOT. ✓</strong></div>
+          <div class="hist-row"><span>Roll 2</span><span style="opacity:0.7;">CALL IT. GRAB FRIES. ✕</span></div>
+          <div class="hist-row"><span>Roll 3</span><strong style="color:#93c5fd;">Deciding Roll...</strong></div>
+        </div>
+      </div>
+      <div class="pane" style="align-items:center;">
+        <div style="height:10px;"></div>
+        <div class="ball" style="width:236px;height:236px;">
+          <div class="porthole" style="width:166px;height:166px;">
+            <div class="verdict" style="font-size:18px;">DECIDING<br>ROLL.</div>
+            <div class="pips" style="margin-top:4px;">
+              <span class="pip yes">✓</span>
+              <span class="pip">✕</span>
+              <span class="pip" style="background:rgba(255,255,255,0.08);"></span>
+            </div>
+          </div>
+        </div>
+        <button class="indigo-btn" style="max-width:256px;">SHAKE OR TAP</button>
+      </div>
+    </div>
+    <div class="note">Left pane holds the question &amp; series tally; right pane gives the sphere room to breathe.</div>
+  </div>
+
+  <!-- 3. Back / Outward-Facing Screen -->
+  <div class="section">
+    <div class="tag">3 · Back Screen (Interactive "Table Reveal")</div>
+    <div class="pair">
+      <div>
+        <div class="side-label">Your Screen (Facing You)</div>
+        <div class="host-phone">
+          <div class="brand">GUT CHECK</div>
+          <div style="text-align:center;">
+            <div class="pane-kicker">ASKED</div>
+            <div style="font-size:18px;font-weight:750;margin-top:6px;line-height:1.28;">Should we go to the next spot?</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="text-align:center;font-size:11px;color:rgba(191,219,254,0.72);">Outward display synced live</div>
+            <button class="indigo-btn" id="syncRollBtn">TRIGGER TABLE REVEAL</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-label">Back Screen (Facing the Table)</div>
+        <div class="back-screen" id="backScreen">
+          <div class="brand" style="opacity:0.75;">GUT CHECK</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;color:#93c5fd;" id="backKicker">OFFICIAL RULING</div>
+            <div class="back-word" id="backWord">ONE MORE<br>SPOT.</div>
+            <div class="pips" id="backPips">
+              <span class="pip yes">✓</span>
+              <span class="pip">✕</span>
+              <span class="pip yes">✓</span>
+            </div>
+          </div>
+          <div style="font-size:11px;opacity:0.48;letter-spacing:0.08em;">GO WITH YOUR GUT.</div>
+        </div>
+      </div>
+    </div>
+    <div class="note">Click <strong>TRIGGER TABLE REVEAL</strong> to see both screens sync—your friends across the table get the giant suspenseful reveal without crowding around your phone.</div>
+  </div>
+
+  <script>
+    const outcomes = [
+      { word: "ONE MORE<br>SPOT.", pips: [1,0,1] },
+      { word: "CALL IT.<br>GRAB FRIES.", pips: [0,1,0] },
+      { word: "HARD<br>YES.", pips: [1,1,1] }
+    ];
+    let oi = 0;
+    document.getElementById("syncRollBtn").addEventListener("click", () => {
+      const bs = document.getElementById("backScreen");
+      const bk = document.getElementById("backKicker");
+      const bw = document.getElementById("backWord");
+      const bp = document.getElementById("backPips");
+      bs.classList.remove("flash");
+      bk.textContent = "HOLD ON...";
+      bw.innerHTML = "···";
+      bp.style.opacity = "0.25";
+      setTimeout(() => {
+        oi = (oi + 1) % outcomes.length;
+        const o = outcomes[oi];
+        bs.classList.add("flash");
+        bk.textContent = "OFFICIAL RULING";
+        bw.innerHTML = o.word;
+        bp.innerHTML = o.pips.map(v => v ? '<span class="pip yes">✓</span>' : '<span class="pip">✕</span>').join("");
+        bp.style.opacity = "1";
+      }, 650);
+    });
+  </script>
+</body>
+</html>

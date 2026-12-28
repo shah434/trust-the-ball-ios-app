@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gut Check — Settings Design Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d1016;
+    color: #f4f4f6;
+    min-height: 100vh;
+    padding: 28px 20px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .head { text-align: center; max-width: 720px; }
+  .head h1 {
+    font-family: "Josefin Sans", sans-serif;
+    font-size: 16px; letter-spacing: 0.16em; color: #93c5fd; margin-bottom: 6px;
+  }
+  .head p { font-size: 13px; color: rgba(226,232,240,0.7); line-height: 1.45; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(336px, 1fr));
+    gap: 26px;
+    width: 100%;
+    max-width: 1120px;
+    align-items: start;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 99px;
+    background: rgba(30,41,72,0.55); border: 1px solid rgba(147,197,253,0.22); color: #bfdbfe;
+  }
+  .note { font-size: 12px; color: rgba(226,232,240,0.62); text-align: center; max-width: 310px; line-height: 1.45; }
+
+  .phone {
+    width: 336px; height: 610px; border-radius: 44px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 55%, #060913 100%);
+    box-shadow: 0 26px 56px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(147,197,253,0.14);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .island { width: 92px; height: 22px; background: #04060c; border-radius: 99px; margin: 0 auto 10px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: "Josefin Sans", sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.16em; }
+  .gear-chip {
+    width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center;
+    background: rgba(42,60,102,0.58); border: 1px solid rgba(147,197,253,0.28); font-size: 13px; color: #f8fafc;
+  }
+  .ghost-ball {
+    width: 196px; height: 196px; border-radius: 50%; margin: 28px auto 0;
+    background: radial-gradient(circle at 32% 28%, #343842, #101218 58%, #050608);
+    border: 1px solid rgba(191,219,254,0.16); opacity: 0.72;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ghost-port {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #173773, #060f24 72%);
+    border: 1px solid rgba(191,219,254,0.22);
+    display: grid; place-items: center; font-size: 13px; font-weight: 800; color: rgba(238,244,255,0.8);
+  }
+  .ghost-dock {
+    height: 44px; border-radius: 99px; opacity: 0.55;
+    background: linear-gradient(180deg, rgba(42,60,102,0.6), rgba(22,33,58,0.7));
+    border: 1px solid rgba(147,197,253,0.2);
+  }
+
+  /* Option 1: Ultra-Lightweight Floating Popover */
+  .popover {
+    position: absolute; top: 88px; right: 16px; width: 228px;
+    border-radius: 20px; padding: 10px 12px 12px;
+    background: rgba(16, 23, 42, 0.88);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(147,197,253,0.22);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .pop-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 550; }
+  .pop-div { height: 1px; background: rgba(255,255,255,0.08); }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid transparent; cursor: pointer; }
+  .dot.active { border-color: #93c5fd; transform: scale(1.12); }
+  .mini-pill {
+    font-size: 10.5px; font-weight: 650; padding: 3px 8px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: #e2e8f0; border: none; cursor: pointer;
+  }
+  .mini-sw {
+    width: 32px; height: 19px; border-radius: 99px; background: #3b82f6; position: relative; border: none; cursor: pointer;
+  }
+  .mini-sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; }
+  .pop-trust {
+    font-size: 10.5px; line-height: 1.4; color: rgba(191,219,254,0.82);
+    background: rgba(59,130,246,0.1); border-radius: 10px; padding: 7px 8px;
+  }
+
+  /* Shared Sheet */
+  .sheet-dim {
+    position: absolute; inset: 0; background: rgba(5,8,15,0.42);
+    backdrop-filter: blur(4px); display: flex; align-items: flex-end; padding: 10px;
+  }
+  .sheet {
+    width: 100%; border-radius: 28px; padding: 10px 16px 18px;
+    background: linear-gradient(180deg, rgba(17,25,45,0.96), rgba(10,15,29,0.98));
+    border: 1px solid rgba(147,197,253,0.18);
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 -14px 40px rgba(0,0,0,0.65);
+  }
+  .handle { width: 32px; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.2); margin: 0 auto -4px; }
+  .s-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; }
+  .s-close { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(255,255,255,0.09); color: #fff; font-size: 14px; }
+  .s-lbl { font-size: 10px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.48; margin-bottom: 6px; }
+  .skin-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .skin-card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 2px 6px;
+    border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid transparent; font-size: 9px; color: rgba(226,232,240,0.8);
+  }
+  .skin-card.active { background: rgba(59,130,246,0.18); border-color: rgba(147,197,253,0.4); color: #fff; font-weight: 700; }
+  .orb { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 2px 5px rgba(255,255,255,0.26); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 11px; background: rgba(255,255,255,0.05); }
+  .seg span { text-align: center; font-size: 11px; font-weight: 600; padding: 6px 4px; border-radius: 8px; opacity: 0.6; }
+  .seg span.active { background: rgba(255,255,255,0.14); opacity: 1; font-weight: 700; }
+  .grp { border-radius: 14px; background: rgba(255,255,255,0.045); padding: 2px 12px; }
+  .grp-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 12.5px; }
+  .grp-row + .grp-row { border-top: 1px solid rgba(255,255,255,0.07); }
+  .trust-box {
+    border-radius: 14px; padding: 11px 12px;
+    background: linear-gradient(180deg, rgba(42,60,102,0.34), rgba(22,33,58,0.42));
+    border: 1px solid rgba(147,197,253,0.20);
+    font-size: 11.5px; line-height: 1.48; color: rgba(226,232,240,0.86);
+  }
+  .trust-box strong { color: #e0f2fe; display: block; margin-bottom: 3px; font-size: 12px; }
+
+  /* Option 3 Tabs */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,0.06); padding: 3px; border-radius: 99px; }
+  .tabs button {
+    border: none; background: transparent; color: rgba(226,232,240,0.62); font-size: 11.5px; font-weight: 700;
+    padding: 6px 0; border-radius: 99px; cursor: pointer;
+  }
+  .tabs button.active { background: rgba(59,130,246,0.28); color: #f8fafc; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>SETTINGS · 3 DESIGN OPTIONS</h1>
+    <p>Compare the <strong>Ultra-Lightweight Popover</strong>, the <strong>Refined Single Sheet</strong>, and the <strong>Two-Tab Minimalist Sheet</strong>—featuring your new <em>“Go with your gut.”</em> randomness copy.</p>
+  </div>
+
+  <div class="grid">
+    <!-- Option 1: Lightweight Popover -->
+    <div class="col">
+      <div class="tag">Option 1 · Lightweight Popover</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear-chip">⚙</span></div>
+          <div class="ghost-ball"><div class="ghost-port">ASK AWAY.</div></div>
+        </div>
+        <div class="ghost-dock"></div>
+
+        <div class="popover">
+          <div class="pop-row">
+            <span>Sphere</span>
+            <div class="dots">
+              <span class="dot active" style="background:#2d3038;"></span>
+              <span class="dot" style="background:#5c4433;"></span>
+              <span class="dot" style="background:#a36a1c;"></span>
+              <span class="dot" style="background:#276b62;"></span>
+              <span class="dot" style="background:#732630;"></span>
+            </div>
+          </div>
+          <div class="pop-div"></div>
+          <div class="pop-row"><span>Backdrop</span><button class="mini-pill">Night ▾</button></div>
+          <div class="pop-row"><span>Atmosphere</span><button class="mini-pill">Snow ▾</button></div>
+          <div class="pop-div"></div>
+          <div class="pop-row"><span>Shake to Roll</span><button class="mini-sw"></button></div>
+          <div class="pop-row"><span>Haptics</span><button class="mini-sw"></button></div>
+          <div class="pop-trust">
+            <strong>Go with your gut.</strong><br>
+            Our rolls are truly random—like a fair shuffle at the table. On-device, zero peeking.
+          </div>
+        </div>
+      </div>
+      <div class="note"><strong>Lightest possible.</strong> No dim backdrop or bottom sheet—just a crisp floating glass menu right under `⚙`. The sphere stays visible the whole time.</div>
+    </div>
+
+    <!-- Option 2: Refined Single Sheet -->
+    <div class="col">
+      <div class="tag">Option 2 · Refined Single Sheet</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear-chip">⚙</span></div>
+          <div class="ghost-ball" style="opacity:0.45;"><div class="ghost-port">ASK AWAY.</div></div>
+        </div>
+        <div class="sheet-dim">
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="s-head"><span>Settings</span><button class="s-close">×</button></div>
+            <div>
+              <div class="s-lbl">Sphere</div>
+              <div class="skin-strip">
+                <div class="skin-card active"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#4b4e59,#090a0d);"></span>Obsidian</div>
+                <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#735741,#160f0a);"></span>Bakelite</div>
+                <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#c98629,#331e05);"></span>Amber</div>
+                <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#389488,#0b2623);"></span>Jade</div>
+                <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#96343f,#29090d);"></span>Oxblood</div>
+              </div>
+            </div>
+            <div>
+              <div class="s-lbl">Backdrop</div>
+              <div class="seg"><span>Auto</span><span>Day</span><span class="active">Night</span></div>
+            </div>
+            <div class="grp">
+              <div class="grp-row"><span>Atmosphere</span><span style="opacity:0.65;font-size:12px;">Snow ›</span></div>
+              <div class="grp-row"><span>Shake to Roll</span><button class="mini-sw"></button></div>
+              <div class="grp-row"><span>Haptics</span><button class="mini-sw"></button></div>
+            </div>
+            <div class="trust-box">
+              <strong>Go with your gut.</strong>
+              Our rolls are truly random—just like a fair shuffle at the table. 100% on your phone, zero peeking, no rigged answers.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note"><strong>Most balanced.</strong> Labeled skins + calm inset card + visible trust note. Moves `Atmosphere` into a clean tap-row so it stops competing with `Backdrop`.</div>
+    </div>
+
+    <!-- Option 3: Two-Tab Minimalist -->
+    <div class="col">
+      <div class="tag">Option 3 · Two-Tab (Look | Feel)</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="top-bar"><span class="brand">GUT CHECK</span><span class="gear-chip">⚙</span></div>
+          <div class="ghost-ball" style="opacity:0.45;"><div class="ghost-port">ASK AWAY.</div></div>
+        </div>
+        <div class="sheet-dim">
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="s-head"><span>Settings</span><button class="s-close">×</button></div>
+            <div class="tabs">
+              <button class="active" id="tabLook" onclick="showTab('look')">Look</button>
+              <button id="tabFeel" onclick="showTab('feel')">Feel &amp; Trust</button>
+            </div>
+            <div id="panelLook" style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <div class="s-lbl">Sphere</div>
+                <div class="skin-strip">
+                  <div class="skin-card active"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#4b4e59,#090a0d);"></span>Obsidian</div>
+                  <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#735741,#160f0a);"></span>Bakelite</div>
+                  <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#c98629,#331e05);"></span>Amber</div>
+                  <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#389488,#0b2623);"></span>Jade</div>
+                  <div class="skin-card"><span class="orb" style="background:radial-gradient(circle at 32% 28%,#96343f,#29090d);"></span>Oxblood</div>
+                </div>
+              </div>
+              <div>
+                <div class="s-lbl">Backdrop</div>
+                <div class="seg"><span>Auto</span><span>Day</span><span class="active">Night</span></div>
+              </div>
+              <div>
+                <div class="s-lbl">Atmosphere</div>
+                <div class="seg"><span class="active">Snow</span><span>Leaves</span><span>Rain</span><span>Off</span></div>
+              </div>
+            </div>
+            <div id="panelFeel" style="display:none;flex-direction:column;gap:14px;">
+              <div class="grp">
+                <div class="grp-row"><span>Shake to Roll</span><button class="mini-sw"></button></div>
+                <div class="grp-row"><span>Haptics</span><button class="mini-sw"></button></div>
+              </div>
+              <div class="trust-box">
+                <strong>Go with your gut.</strong>
+                Our rolls are truly random—just like a fair shuffle at the table. Every answer comes straight from your iPhone’s built-in random generator, with a no-repeat shuffle so it never feels rigged.
+              </div>
+              <div style="text-align:center;font-size:10.5px;opacity:0.45;">0 rulings · Offline · Data Not Collected</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note"><strong>Airy &amp; calm.</strong> Splits visual taste from toggles &amp; randomness trust—click <strong>Look</strong> / <strong>Feel &amp; Trust</strong> to test it.</div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(t) {
+      document.getElementById('tabLook').classList.toggle('active', t === 'look');
+      document.getElementById('tabFeel').classList.toggle('active', t === 'feel');
+      document.getElementById('panelLook').style.display = t === 'look' ? 'flex' : 'none';
+      document.getElementById('panelFeel').style.display = t === 'feel' ? 'flex' : 'none';
+    }
+  </script>
+</body>
+</html>

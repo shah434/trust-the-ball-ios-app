@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gut Check — v1.1 Opt-In Ads &amp; Pro Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d1016;
+    color: #f4f4f6;
+    min-height: 100vh;
+    padding: 28px 20px 56px;
+    display: flex; flex-direction: column; align-items: center; gap: 24px;
+  }
+  .head { text-align: center; max-width: 720px; }
+  .head h1 { font-family: "Josefin Sans", sans-serif; font-size: 16px; letter-spacing: 0.16em; color: #93c5fd; margin-bottom: 6px; }
+  .head p { font-size: 13px; color: rgba(226,232,240,0.7); line-height: 1.48; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(336px, 1fr)); gap: 26px; width: 100%; max-width: 1120px; align-items: start; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 99px;
+    background: rgba(30,41,72,0.55); border: 1px solid rgba(147,197,253,0.22); color: #bfdbfe;
+  }
+  .note { font-size: 12px; color: rgba(226,232,240,0.62); text-align: center; max-width: 312px; line-height: 1.45; }
+
+  .phone {
+    width: 336px; height: 590px; border-radius: 44px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 22%, #172038 0%, #0b1020 55%, #060913 100%);
+    box-shadow: 0 26px 56px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(147,197,253,0.14);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .island { width: 92px; height: 22px; background: #04060c; border-radius: 99px; margin: 0 auto 10px; }
+  .brand { font-family: "Josefin Sans", sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.16em; }
+  .ghost-ball {
+    width: 188px; height: 188px; border-radius: 50%; margin: 22px auto 0; opacity: 0.45;
+    background: radial-gradient(circle at 32% 28%, #343842, #101218 58%, #050608);
+    border: 1px solid rgba(191,219,254,0.18);
+    display: grid; place-items: center;
+  }
+  .ghost-ball.brass {
+    opacity: 0.85;
+    background: radial-gradient(circle at 30% 26%, #d9b87a 0%, #8a6429 46%, #33220a 88%);
+    border-color: rgba(253, 230, 138, 0.38);
+    box-shadow: 0 0 32px rgba(217,184,122,0.18);
+  }
+  .ghost-port {
+    width: 112px; height: 112px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #173773, #060f24 72%);
+    border: 1px solid rgba(191,219,254,0.22);
+    display: grid; place-items: center; font-size: 12px; font-weight: 800; color: rgba(238,244,255,0.88);
+  }
+  .dim { position: absolute; inset: 0; background: rgba(5,8,16,0.44); backdrop-filter: blur(5px); display: flex; align-items: flex-end; padding: 10px; }
+  .sheet {
+    width: 100%; border-radius: 30px; padding: 10px 20px 20px;
+    background: linear-gradient(180deg, rgba(17,25,45,0.96), rgba(10,15,28,0.98));
+    border: 1px solid rgba(147,197,253,0.18);
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 -16px 44px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  .handle { width: 32px; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.16); margin: 0 auto -4px; }
+  .mantra { font-family: "Josefin Sans", sans-serif; font-size: 14.5px; font-weight: 700; letter-spacing: 0.15em; color: #e0f2fe; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 0; }
+  .close-btn { width: 26px; height: 26px; border-radius: 99px; border: none; background: rgba(255,255,255,0.09); color: #fff; font-size: 15px; }
+  .card {
+    border-radius: 18px; background: rgba(255,255,255,0.045);
+    padding: 2px 14px; display: flex; flex-direction: column;
+  }
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 0; font-size: 12.5px; font-weight: 550;
+  }
+  .row + .row { border-top: 1px solid rgba(255,255,255,0.07); }
+  .dots { display: flex; align-items: center; gap: 7px; }
+  .dot {
+    width: 19px; height: 19px; border-radius: 50%; border: none;
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.28);
+  }
+  .dot.active { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  .dot.locked { opacity: 0.65; position: relative; outline: 1px dashed rgba(253,230,138,0.55); outline-offset: 2px; }
+
+  .unlock-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .btn-ad {
+    height: 40px; border-radius: 99px;
+    border: 1px solid rgba(147,197,253,0.28);
+    background: rgba(59,130,246,0.16); color: #e0f2fe;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-pro {
+    height: 40px; border-radius: 99px; border: none;
+    background: linear-gradient(180deg, #e0f2fe, #bae6fd); color: #0b1020;
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-ghost {
+    border: none; background: transparent; color: rgba(226,232,240,0.58);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px;
+  }
+
+  /* Touchpoint 2: Feeling Lucky Dropdown */
+  .lucky-zone { text-align: center; margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+  .lucky-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; color: #93c5fd; }
+  .lucky-q { font-size: 19px; font-weight: 750; color: #f8fafc; max-width: 260px; line-height: 1.25; }
+  .menu-pop {
+    margin-top: 4px; width: 228px; border-radius: 18px; padding: 6px;
+    background: rgba(14, 21, 39, 0.96); border: 1px solid rgba(147,197,253,0.2);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.7); display: flex; flex-direction: column; gap: 2px; text-align: left;
+  }
+  .m-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 11px; border-radius: 11px; font-size: 12px; font-weight: 600; color: rgba(248,250,252,0.88);
+  }
+  .m-item.active { background: rgba(59,130,246,0.18); color: #93c5fd; font-weight: 700; }
+  .m-div { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 6px; }
+  .m-badge {
+    font-size: 9.5px; font-weight: 700; padding: 2.5px 7px; border-radius: 99px;
+    background: rgba(147,197,253,0.12); border: 1px solid rgba(147,197,253,0.24); color: #bfdbfe;
+  }
+  .m-lbl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.42; padding: 4px 11px 2px; }
+  .mini-sub { font-size: 10.5px; opacity: 0.56; text-align: center; line-height: 1.4; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>v1.1 · OPT-IN REWARDED ADS &amp; PRO</h1>
+    <p>Zero banners, zero forced pop-ups. All 5 v1.0 skins and core decks stay <strong>free forever</strong>—ads only appear when someone <em>chooses</em> to unlock extra v1.1 content.</p>
+  </div>
+
+  <div class="grid">
+    <!-- 1: Expansion Ball Skin -->
+    <div class="col">
+      <div class="tag">1 · Settings → Expansion Skin</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="brand">GUT CHECK</div>
+          <div class="ghost-ball brass"><div class="ghost-port">PREVIEW</div></div>
+        </div>
+        <div class="dim">
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="sheet-head"><div class="mantra">GO WITH YOUR GUT.</div><button class="close-btn">×</button></div>
+            <div class="card">
+              <div class="row">
+                <span>Night Ball</span>
+                <div class="dots">
+                  <span class="dot" style="background:radial-gradient(circle at 32% 28%,#4b4e59,#090a0d);"></span>
+                  <span class="dot" style="background:radial-gradient(circle at 32% 28%,#735741,#160f0a);"></span>
+                  <span class="dot" style="background:radial-gradient(circle at 32% 28%,#c98629,#331e05);"></span>
+                  <span class="dot" style="background:radial-gradient(circle at 32% 28%,#389488,#0b2623);"></span>
+                  <span class="dot" style="background:radial-gradient(circle at 32% 28%,#96343f,#29090d);"></span>
+                  <span class="dot locked active" style="background:radial-gradient(circle at 32% 28%,#e3c284,#614217);"></span>
+                </div>
+              </div>
+              <div class="row">
+                <span>Brushed Brass <span style="opacity:0.5;font-size:11px;">· v1.1</span></span>
+                <span style="font-size:11px;color:#fde68a;font-weight:700;">Live Preview</span>
+              </div>
+            </div>
+            <div class="unlock-bar">
+              <button class="btn-ad" onclick="alert('Plays 15s opt-in rewarded video → unlocks Brushed Brass for 24h')">▶ Try 24h · Video</button>
+              <button class="btn-pro" onclick="alert('StoreKit 2 purchase: Unlock All Skins + Packs forever ($4.99)')">Unlock All · $4.99</button>
+            </div>
+            <div class="mini-sub">Your 5 v1.0 balls stay free forever.</div>
+          </div>
+        </div>
+      </div>
+      <div class="note">Tapping a locked expansion dot lets them <strong>preview the real sphere live</strong> behind the sheet—no blind paywall.</div>
+    </div>
+
+    <!-- 2: Feeling Lucky Bonus Packs -->
+    <div class="col">
+      <div class="tag">2 · Feeling Lucky → Bonus Packs</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="brand">GUT CHECK</div>
+          <div class="lucky-zone">
+            <div class="lucky-kicker">NIGHT OUT ▾ · ↻</div>
+            <div class="lucky-q">Should we go to the next spot?</div>
+            <div class="menu-pop">
+              <div class="m-item active"><span>Auto (Smart Mix)</span><span>✓</span></div>
+              <div class="m-item"><span>Night Out &amp; Dates</span></div>
+              <div class="m-item"><span>Life &amp; Food</span></div>
+              <div class="m-item"><span>Culture &amp; Moments</span></div>
+              <div class="m-div"></div>
+              <div class="m-lbl">Bonus Packs</div>
+              <div class="m-item"><span>Road Trip</span><span class="m-badge">▶ 24h</span></div>
+              <div class="m-item"><span>Deep Talk</span><span class="m-badge">▶ 24h</span></div>
+              <div class="m-item"><span>First Date</span><span class="m-badge">Pro</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ghost-ball" style="opacity:0.28;margin-top:0;"><div class="ghost-port">ASK AWAY.</div></div>
+      </div>
+      <div class="note">Core decks stay <strong>100% ad-free</strong>. Extra themed party decks sit quietly below a hairline divider with tiny <code>▶ 24h</code> badges.</div>
+    </div>
+
+    <!-- 3: Trial Ended Re-Up -->
+    <div class="col">
+      <div class="tag">3 · 24h Trial Ended (Calm)</div>
+      <div class="phone">
+        <div>
+          <div class="island"></div>
+          <div class="brand">GUT CHECK</div>
+          <div class="ghost-ball brass"><div class="ghost-port">YES.</div></div>
+        </div>
+        <div class="dim">
+          <div class="sheet" style="text-align:center;">
+            <div class="handle"></div>
+            <div class="mantra" style="font-size:13.5px;margin-top:4px;">BRASS TRIAL ENDED</div>
+            <div class="mini-sub" style="font-size:12px;opacity:0.74;">Hope you liked the vibe. Keep it forever or grab another 24 hours.</div>
+            <button class="btn-pro" style="width:100%;height:44px;font-size:12.5px;">Keep All Forever · $4.99</button>
+            <button class="btn-ad" style="width:100%;height:42px;font-size:12px;">▶ Watch Video for 24h</button>
+            <button class="btn-ghost">Back to Obsidian</button>
+          </div>
+        </div>
+      </div>
+      <div class="note"><strong>Never traps the user.</strong> One calm tap returns them straight to their free **Obsidian** ball with zero guilt-tripping.</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3 Art Deco &amp; Vintage Display Font Skins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600;700&family=Oswald:wght@700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #111114; color: #f4f4f6;
+    padding: 32px 24px 64px; min-height: 100vh;
+  }
+  header { max-width: 1180px; margin: 0 auto 28px; }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; margin-top: 4px; }
+  .grid {
+    max-width: 1180px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 28px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 318px; width: 100%; }
+  .col-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbd5e1; }
+  .col-note { font-size: 12px; color: #82828d; text-align: center; line-height: 1.4; }
+
+  .phone {
+    width: 308px; height: 636px; border-radius: 42px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1.5px rgba(255,255,255,0.12);
+    display: flex; flex-direction: column; user-select: none;
+  }
+  .island {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 92px; height: 24px; border-radius: 99px; background: #080a10; z-index: 30;
+  }
+  .top-bar { padding: 50px 22px 6px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+  .actions { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .q-zone { padding: 26px 24px 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 10; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .ball {
+    width: 224px; height: 224px; border-radius: 50%; padding: 28px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: transform 0.14s ease;
+  }
+  .ball:active { transform: scale(0.965); }
+  .porthole {
+    width: 100%; height: 100%; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
+  }
+  .dock { padding: 4px 22px 24px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+  .cta { width: 100%; height: 48px; border-radius: 99px; cursor: pointer; font-size: 13.5px; letter-spacing: 0.08em; }
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; border-radius: 99px; padding: 3px; }
+  .toggle span { text-align: center; font-size: 11px; padding: 7px 0; border-radius: 99px; }
+
+  /* =====================================================
+     SKIN 1: Art Deco Gold Foil (Image 1)
+     ===================================================== */
+  .s-gold {
+    background: radial-gradient(circle at 50% 42%, #24252a 0%, #141518 65%, #0c0d0f 100%);
+    color: #f4e3b2;
+    font-family: "Josefin Sans", -apple-system, sans-serif;
+  }
+  .s-gold .brand {
+    font-size: 16px; font-weight: 700; letter-spacing: 0.14em;
+    background: linear-gradient(180deg, #fff2c2 0%, #e5b94c 55%, #b58524 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .s-gold .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; color: #d4af37; }
+  .s-gold .q-text { font-size: 18px; font-weight: 600; line-height: 1.25; color: #f7f1df; max-width: 250px; }
+  .s-gold .ball {
+    background: radial-gradient(circle at 30% 24%, rgba(255,235,175,0.26) 0%, transparent 34%), radial-gradient(circle at 36% 30%, #36342f 0%, #1b1a18 48%, #0a0a09 88%, #040404 100%);
+    border: 1px solid rgba(212,175,55,0.32);
+    box-shadow: inset 0 7px 16px rgba(255,240,190,0.18), inset 0 -16px 26px rgba(0,0,0,0.9), 0 22px 36px rgba(0,0,0,0.65);
+  }
+  .s-gold .porthole {
+    background: radial-gradient(circle at 50% 42%, #191815 0%, #0d0c0a 68%, #050504 100%);
+    border: 2.5px solid #9c7a2c;
+    box-shadow: inset 0 10px 22px rgba(0,0,0,0.95);
+  }
+  .s-gold .ans {
+    font-size: 18px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.2;
+    background: linear-gradient(180deg, #fff4cc 0%, #eab94b 60%, #b88420 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .s-gold .cta {
+    background: linear-gradient(180deg, rgba(212,175,55,0.24), rgba(145,112,24,0.32));
+    border: 1px solid rgba(235,195,90,0.45);
+    color: #fae6a8; font-family: inherit; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .s-gold .toggle { background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.15); }
+  .s-gold .toggle span { color: rgba(244,227,178,0.58); font-weight: 600; }
+  .s-gold .toggle span.on { background: rgba(212,175,55,0.22); color: #fae6a8; border: 1px solid rgba(212,175,55,0.35); }
+
+  /* =====================================================
+     SKIN 2: 3D Vintage Block on Baize Green (Image 2)
+     ===================================================== */
+  .s-3d {
+    background: radial-gradient(circle at 50% 42%, #13542a 0%, #0a381a 65%, #062410 100%);
+    color: #fff8e7;
+    font-family: "Oswald", -apple-system, sans-serif;
+  }
+  .s-3d .brand {
+    font-size: 18px; font-weight: 700; letter-spacing: 0.10em; color: #fff8e7;
+    text-shadow: 2px 2px 0 #d98218, 3px 3px 0 rgba(0,0,0,0.55);
+  }
+  .s-3d .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #fbbf24; }
+  .s-3d .q-text {
+    font-family: -apple-system, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25;
+    color: #fffdf7; max-width: 250px;
+  }
+  .s-3d .ball {
+    background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.32) 0%, transparent 32%), radial-gradient(circle at 36% 30%, #2d302e 0%, #141715 50%, #080a09 88%, #030403 100%);
+    border: 1.5px solid rgba(251,191,36,0.35);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.22), inset 0 -16px 26px rgba(0,0,0,0.9), 0 22px 36px rgba(0,0,0,0.55);
+  }
+  .s-3d .porthole {
+    background: radial-gradient(circle at 50% 42%, #13311e 0%, #091a0f 70%, #040c07 100%);
+    border: 3px solid #d98218; box-shadow: inset 0 10px 22px rgba(0,0,0,0.94);
+  }
+  .s-3d .ans {
+    font-size: 20px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.15; color: #fff8e7;
+    text-shadow: 2px 2px 0 #d98218, 3px 3px 0 rgba(0,0,0,0.65);
+  }
+  .s-3d .cta {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border: 1px solid #fde68a; color: #1c1002; font-family: inherit; font-weight: 700; font-size: 15px;
+    box-shadow: 0 3px 0 #92400e, 0 10px 20px rgba(0,0,0,0.42);
+  }
+  .s-3d .toggle { background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.12); }
+  .s-3d .toggle span { font-family: -apple-system, sans-serif; color: rgba(255,248,231,0.65); font-weight: 700; }
+  .s-3d .toggle span.on { background: #fff8e7; color: #0a381a; }
+
+  /* =====================================================
+     SKIN 3: Grand Casino Deco Sans on Emerald (Image 3)
+     ===================================================== */
+  .s-grand {
+    background: radial-gradient(circle at 50% 42%, #115730 0%, #0b3d21 68%, #062513 100%);
+    color: #efe9d8;
+    font-family: "Poiret One", "Josefin Sans", -apple-system, sans-serif;
+  }
+  .s-grand .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #efe9d8; }
+  .s-grand .kicker { font-family: "Josefin Sans", sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; color: #c9b99a; }
+  .s-grand .q-text {
+    font-family: "Josefin Sans", sans-serif; font-size: 18px; font-weight: 600; line-height: 1.25;
+    color: #f5efe0; max-width: 250px;
+  }
+  .s-grand .ball {
+    background: radial-gradient(circle at 32% 26%, #faf6ec 0%, #e5decb 54%, #bfb69f 88%, #9c927c 100%);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.85), inset 0 -14px 22px rgba(50,45,32,0.3), 0 22px 36px rgba(0,0,0,0.42);
+  }
+  .s-grand .porthole {
+    background: radial-gradient(circle at 50% 42%, #13211a 0%, #09120d 72%, #040806 100%);
+    border: 3.5px solid #c9a25e; box-shadow: inset 0 10px 22px rgba(0,0,0,0.94);
+  }
+  .s-grand .ans { font-size: 19px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.2; color: #f5ebd6; }
+  .s-grand .cta {
+    background: rgba(239, 233, 216, 0.14);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(239, 233, 216, 0.45);
+    color: #f7f2e4; font-family: "Josefin Sans", sans-serif; font-weight: 700;
+  }
+  .s-grand .toggle { background: rgba(0,0,0,0.25); border: 1px solid rgba(239,233,216,0.16); }
+  .s-grand .toggle span { font-family: "Josefin Sans", sans-serif; color: rgba(239,233,216,0.65); font-weight: 700; }
+  .s-grand .toggle span.on { background: #efe9d8; color: #0b3d21; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>3 Full-App Skins Built Around Your Art Deco / Vintage Font References</h1>
+    <p>Tap any ball or <strong>SHAKE OR TAP</strong> button to test the typography inside the porthole.</p>
+  </header>
+
+  <main class="grid">
+    <!-- 1. Art Deco Gold -->
+    <div class="col">
+      <div class="col-title">1 · Art Deco Gold Foil</div>
+      <div class="phone s-gold">
+        <div class="island"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span style="font-size:11px;">↑ Share</span><span>⚙</span></div></div>
+        <div class="q-zone"><div class="kicker">NIGHT OUT ▾ · ↻</div><div class="q-text">Should we go to the next spot?</div></div>
+        <div class="stage"><div class="ball" data-b><div class="porthole"><span class="ans">HARD YES.</span></div></div></div>
+        <div class="dock"><button class="cta" data-r>SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Geometric Art Deco caps + metallic gold foil on dark charcoal.</div>
+    </div>
+
+    <!-- 2. 3D Vintage Block -->
+    <div class="col">
+      <div class="col-title">2 · 3D Vintage &amp; Emerald Felt</div>
+      <div class="phone s-3d">
+        <div class="island"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span style="font-size:11px;">↑ Share</span><span>⚙</span></div></div>
+        <div class="q-zone"><div class="kicker">NIGHT OUT ▾ · ↻</div><div class="q-text">Should we go to the next spot?</div></div>
+        <div class="stage"><div class="ball" data-b><div class="porthole"><span class="ans">ONE MORE SPOT.</span></div></div></div>
+        <div class="dock"><button class="cta" data-r>SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Extruded 3D amber-shadowed type over deep emerald table felt.</div>
+    </div>
+
+    <!-- 3. Grand Deco Sans -->
+    <div class="col">
+      <div class="col-title">3 · Grand Deco &amp; Cream Orb</div>
+      <div class="phone s-grand">
+        <div class="island"></div>
+        <div class="top-bar"><span class="brand">GUT CHECK</span><div class="actions"><span style="font-size:11px;">↑ Share</span><span>⚙</span></div></div>
+        <div class="q-zone"><div class="kicker">NIGHT OUT ▾ · ↻</div><div class="q-text">Should we go to the next spot?</div></div>
+        <div class="stage"><div class="ball" data-b><div class="porthole"><span class="ans">COUNT ON IT.</span></div></div></div>
+        <div class="dock"><button class="cta" data-r>SHAKE OR TAP</button><div class="toggle"><span class="on">Classic</span><span>Feeling Lucky</span></div></div>
+      </div>
+      <div class="col-note">Airy Poiret/Deco display type + cream &amp; brass sphere on emerald.</div>
+    </div>
+  </main>
+
+  <script>
+    const lines = ["HARD YES.", "SKIP IT.", "ONE MORE SPOT.", "CALL IT. GRAB FRIES.", "COUNT ON IT.", "NOT TONIGHT.", "GO FOR IT."];
+    document.querySelectorAll(".phone").forEach(p => {
+      const ans = p.querySelector(".ans");
+      const roll = () => {
+        let n = ans.textContent;
+        while (n === ans.textContent) n = lines[Math.floor(Math.random()*lines.length)];
+        ans.textContent = n;
+      };
+      p.querySelector("[data-b]").addEventListener("click", roll);
+      p.querySelector("[data-r]").addEventListener("click", roll);
+    });
+  </script>
+</body>
+</html>

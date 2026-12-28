@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>5 Shake &amp; Reveal Animation Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #121215;
+    color: #f4f4f6;
+    padding: 36px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1400px;
+    margin: 0 auto 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; }
+  .grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+  }
+  .stage {
+    background: #f6f5f1;
+    color: #17171a;
+    border-radius: 26px;
+    padding: 24px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .meta { text-align: center; }
+  .meta h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .meta p { font-size: 11px; color: #66666e; margin-top: 4px; line-height: 1.35; }
+  .hint { font-size: 11px; font-weight: 600; color: #8c8c94; }
+
+  /* Locked Obsidian Liquid Ball */
+  .ball {
+    width: 214px;
+    height: 214px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    cursor: pointer;
+    user-select: none;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 36% 30%, #3a3d45 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow:
+      inset 0 6px 14px rgba(255,255,255,0.2),
+      inset 0 -14px 24px rgba(0,0,0,0.85),
+      0 22px 34px rgba(0,0,0,0.32);
+  }
+  .ball::before {
+    content: "";
+    position: absolute;
+    top: 16px; left: 34px;
+    width: 64px; height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(255,255,255,0));
+    transform: rotate(-28deg);
+    pointer-events: none;
+  }
+  .ball::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 146px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0) 72%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .win {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #182334 0%, #0d1420 62%, #06090f 100%);
+    border: 2.5px solid #2b2f38;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.92), 0 1px 0 rgba(255,255,255,0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .ans {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.18;
+    color: #eef4ff;
+    text-shadow: 0 1px 10px rgba(147,197,253,0.35);
+    display: inline-block;
+  }
+
+  /* 1. Heavy Pendulum Slosh */
+  .anim-1.play { animation: a1Ball 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+  .anim-1.play .ans { animation: a1Text 0.62s ease; }
+  @keyframes a1Ball {
+    0%   { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
+    18%  { transform: translate3d(-11px,-3px,0) rotate(-6deg) scale(0.97); }
+    38%  { transform: translate3d(11px,3px,0) rotate(5.5deg) scale(1.02); }
+    58%  { transform: translate3d(-6px,-1px,0) rotate(-3deg) scale(0.99); }
+    78%  { transform: translate3d(4px,1px,0) rotate(1.5deg) scale(1.01); }
+    100% { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
+  }
+  @keyframes a1Text {
+    0%   { opacity: 1; transform: scale(1); }
+    25%  { opacity: 0; transform: scale(0.75); }
+    65%  { opacity: 0; transform: scale(0.82); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* 2. Deep Submerge & Bubble Rise */
+  .anim-2.play { animation: a2Ball 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+  .anim-2.play .ans { animation: a2Text 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes a2Ball {
+    0%   { transform: scale(1) translateY(0); }
+    22%  { transform: scale(0.93) translateY(5px); }
+    55%  { transform: scale(1.02) translateY(-3px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+  @keyframes a2Text {
+    0%   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+    25%  { opacity: 0; transform: translateY(22px) scale(0.72); filter: blur(4px); }
+    55%  { opacity: 0; transform: translateY(20px) scale(0.75); filter: blur(4px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+  }
+
+  /* 3. Gyro Tilt & Snap */
+  .anim-3.play { animation: a3Ball 0.56s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .anim-3.play .ans { animation: a3Text 0.56s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes a3Ball {
+    0%   { transform: perspective(500px) rotateX(0deg) rotateY(0deg) scale(1); }
+    28%  { transform: perspective(500px) rotateX(16deg) rotateY(-14deg) scale(0.95); }
+    65%  { transform: perspective(500px) rotateX(-6deg) rotateY(6deg) scale(1.03); }
+    100% { transform: perspective(500px) rotateX(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes a3Text {
+    0%   { opacity: 1; transform: scale(1); }
+    30%  { opacity: 0; transform: scale(0.6); }
+    62%  { opacity: 0; transform: scale(0.6); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* 4. Fluid Vortex Swirl */
+  .vortex-ring {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(147,197,253,0.28);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .anim-4.play { animation: a4Ball 0.65s ease; }
+  .anim-4.play .vortex-ring { animation: a4Ring 0.65s ease; }
+  .anim-4.play .ans { animation: a4Text 0.65s ease; }
+  @keyframes a4Ball {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(0.96); }
+  }
+  @keyframes a4Ring {
+    0%   { opacity: 0; transform: rotate(0deg) scale(0.8); }
+    35%  { opacity: 1; transform: rotate(130deg) scale(1.04); }
+    100% { opacity: 0; transform: rotate(280deg) scale(0.92); }
+  }
+  @keyframes a4Text {
+    0%   { opacity: 1; transform: rotate(0deg) scale(1); }
+    32%  { opacity: 0; transform: rotate(-28deg) scale(0.65); }
+    60%  { opacity: 0; transform: rotate(20deg) scale(0.75); }
+    100% { opacity: 1; transform: rotate(0deg) scale(1); }
+  }
+
+  /* 5. Minimal Mechanical Detent */
+  .anim-5.play { animation: a5Ball 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
+  .anim-5.play .ans { animation: a5Text 0.44s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes a5Ball {
+    0%   { transform: scale(1); }
+    25%  { transform: scale(0.955); }
+    100% { transform: scale(1); }
+  }
+  @keyframes a5Text {
+    0%   { opacity: 1; transform: translateY(0); }
+    35%  { opacity: 0; transform: translateY(-14px); }
+    45%  { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>5 Shake &amp; Reveal Animation Options</h1>
+      <p>Obsidian Liquid on Warm Paper — tap each ball to compare how the roll feels.</p>
+    </div>
+    <p>All map cleanly to SwiftUI + CoreHaptics (with 0.2s Reduce Motion fallback)</p>
+  </header>
+
+  <main class="grid">
+    <div class="stage">
+      <div class="meta">
+        <h2>1 · Pendulum Slosh</h2>
+        <p>Heavy side-to-side inertia wobble + crisp fade reveal</p>
+      </div>
+      <div class="ball anim-1" data-anim>
+        <div class="win"><span class="ans">HARD YES.</span></div>
+      </div>
+      <span class="hint">Tap to test</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>2 · Deep Submerge &amp; Rise</h2>
+        <p>Presses down, answer floats up through dark fluid (blur → sharp)</p>
+      </div>
+      <div class="ball anim-2" data-anim>
+        <div class="win"><span class="ans">ONE MORE SPOT.</span></div>
+      </div>
+      <span class="hint">Tap to test</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>3 · Gyro Tilt &amp; Snap</h2>
+        <p>3D tilt-back flick with a snappy spring overshoot</p>
+      </div>
+      <div class="ball anim-3" data-anim>
+        <div class="win"><span class="ans">CALL IT. GRAB FRIES.</span></div>
+      </div>
+      <span class="hint">Tap to test</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>4 · Fluid Vortex Swirl</h2>
+        <p>Subtle inner ring swirls inside the window as verdict resolves</p>
+      </div>
+      <div class="ball anim-4" data-anim>
+        <div class="win">
+          <div class="vortex-ring"></div>
+          <span class="ans">COUNT ON IT.</span>
+        </div>
+      </div>
+      <span class="hint">Tap to test</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta">
+        <h2>5 · Mechanical Detent</h2>
+        <p>Ultra-fast press + crisp vertical slot flip (like a watch date)</p>
+      </div>
+      <div class="ball anim-5" data-anim>
+        <div class="win"><span class="ans">SLEEP ON IT.</span></div>
+      </div>
+      <span class="hint">Tap to test</span>
+    </div>
+  </main>
+
+  <script>
+    const lines = ["HARD YES.", "SKIP IT.", "ONE MORE SPOT.", "CALL IT. GRAB FRIES.", "COUNT ON IT.", "NOT TONIGHT.", "SLEEP ON IT.", "GO FOR IT."];
+    document.querySelectorAll("[data-anim]").forEach(ball => {
+      ball.addEventListener("click", () => {
+        const ans = ball.querySelector(".ans");
+        let next = ans.textContent;
+        while (next === ans.textContent) next = lines[Math.floor(Math.random() * lines.length)];
+        ball.classList.remove("play");
+        void ball.offsetWidth;
+        ball.classList.add("play");
+        setTimeout(() => { ans.textContent = next; }, 220);
+        setTimeout(() => { ball.classList.remove("play"); }, 700);
+      });
+    });
+  </script>
+</body>
+</html>

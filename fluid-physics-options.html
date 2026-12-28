@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>4 Fluid Physics Motion Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #111114; color: #f4f4f6;
+    padding: 32px 24px 64px; min-height: 100vh;
+  }
+  header { max-width: 1400px; margin: 0 auto 28px; }
+  header h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #9a9aa4; margin-top: 4px; }
+  .grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .stage {
+    background: radial-gradient(circle at 50% 35%, #172038 0%, #0b1020 65%, #060913 100%);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 26px; padding: 24px 18px 22px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .meta { text-align: center; }
+  .meta h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #e2e8f0; }
+  .meta p { font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.35; }
+  .hint { font-size: 11px; font-weight: 600; color: #64748b; }
+
+  .ball {
+    width: 214px; height: 214px; border-radius: 50%; padding: 28px; cursor: pointer;
+    position: relative;
+    border: 1px solid rgba(191,219,254,0.24);
+    background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 34%), radial-gradient(circle at 36% 30%, #3d4049 0%, #1d1f24 45%, #0c0d10 85%, #050507 100%);
+    box-shadow: inset 0 7px 16px rgba(255,255,255,0.22), inset 0 -16px 26px rgba(0,0,0,0.88), 0 0 34px rgba(147,197,253,0.14), 0 22px 34px rgba(0,0,0,0.6);
+    transition: transform 0.14s ease;
+    user-select: none;
+  }
+  .ball:active { transform: scale(0.965); }
+  .porthole {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #19263a 0%, #0d1522 62%, #05080e 100%);
+    border: 3px solid #2e333e;
+    box-shadow: inset 0 10px 22px rgba(0,0,0,0.94), 0 1px 0 rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .fluid {
+    position: absolute; inset: -20px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 28% 30%, rgba(147,197,253,0.34) 0%, transparent 42%),
+      radial-gradient(circle at 72% 70%, rgba(56,189,248,0.26) 0%, transparent 46%),
+      radial-gradient(circle at 50% 50%, rgba(30,64,175,0.18) 0%, transparent 60%);
+    opacity: 0.3; pointer-events: none; will-change: transform, opacity;
+  }
+  .ans {
+    position: relative; z-index: 3; font-size: 16px; font-weight: 800; color: #eef4ff;
+    text-shadow: 0 1px 12px rgba(147,197,253,0.4);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>4 Fluid Physics Motion Options</h1>
+    <p>Tap any ball to impulse its internal liquid and watch how it settles back to rest.</p>
+  </header>
+
+  <main class="grid">
+    <div class="stage">
+      <div class="meta"><h2>1 · Vortex Swirl</h2><p>Pure rotational inertia that coasts smoothly to a stop</p></div>
+      <div class="ball" data-mode="vortex"><div class="porthole"><div class="fluid"></div><span class="ans">HARD YES.</span></div></div>
+      <span class="hint">Tap to test swirl</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta"><h2>2 · Harmonic Slosh</h2><p>Side-to-side damped oscillation like fluid in a tilted bowl</p></div>
+      <div class="ball" data-mode="slosh"><div class="porthole"><div class="fluid"></div><span class="ans">ONE MORE SPOT.</span></div></div>
+      <span class="hint">Tap to test slosh</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta"><h2>3 · Buoyant Surge</h2><p>Fluid surges up toward the glass and settles into the depths</p></div>
+      <div class="ball" data-mode="surge"><div class="porthole"><div class="fluid"></div><span class="ans">COUNT ON IT.</span></div></div>
+      <span class="hint">Tap to test surge</span>
+    </div>
+
+    <div class="stage">
+      <div class="meta"><h2>4 · Vortex + Slosh</h2><p>Rotational swirl combined with side-to-side fluid slosh</p></div>
+      <div class="ball" data-mode="combo"><div class="porthole"><div class="fluid"></div><span class="ans">GO FOR IT.</span></div></div>
+      <span class="hint">Tap to test combo</span>
+    </div>
+  </main>
+
+  <script>
+    const sims = Array.from(document.querySelectorAll(".ball")).map(ball => {
+      const mode = ball.dataset.mode;
+      const f = ball.querySelector(".fluid");
+      const state = { angle: 0, vAngle: 0, x: 0, vx: 0, y: 0, vy: 0, s: 1, vs: 0, energy: 0 };
+
+      ball.addEventListener("click", () => {
+        state.energy = 1;
+        if (mode === "vortex") {
+          state.vAngle = (Math.random() > 0.5 ? 1 : -1) * 7.5;
+        } else if (mode === "slosh") {
+          state.vx = (Math.random() > 0.5 ? 1 : -1) * 14;
+        } else if (mode === "surge") {
+          state.vy = -8;
+          state.vs = 0.09;
+        } else if (mode === "combo") {
+          state.vAngle = (Math.random() > 0.5 ? 1 : -1) * 6.0;
+          state.vx = (Math.random() > 0.5 ? 1 : -1) * 11;
+        }
+      });
+
+      return { mode, f, state };
+    });
+
+    function loop() {
+      sims.forEach(({ f, state }) => {
+        // Rotational drag
+        state.angle += state.vAngle;
+        state.vAngle *= 0.945;
+
+        // Horizontal spring + damping (slosh)
+        const ax = -0.14 * state.x - 0.10 * state.vx;
+        state.vx += ax;
+        state.x += state.vx;
+
+        // Vertical + scale spring (surge)
+        const ay = -0.12 * state.y - 0.12 * state.vy;
+        state.vy += ay;
+        state.y += state.vy;
+
+        const as = -0.10 * (state.s - 1) - 0.12 * state.vs;
+        state.vs += as;
+        state.s += state.vs;
+
+        state.energy *= 0.96;
+
+        f.style.transform = `translate(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px) rotate(${state.angle.toFixed(2)}deg) scale(${state.s.toFixed(3)})`;
+        f.style.opacity = (0.28 + state.energy * 0.65).toFixed(2);
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
