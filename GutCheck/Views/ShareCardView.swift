@@ -99,11 +99,16 @@ struct ShareCardView: View {
 
                 Spacer()
 
-                Text("TRUST THE BALL")
-                    .font(BrandFont.wordmark(size: 17))
-                    .tracking(2.8)
-                    .foregroundColor(isNight ? Color(hex: 0xE0F2FE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.82))
-                    .padding(.bottom, 54)
+                VStack(spacing: 5) {
+                    Text("TRUST THE BALL")
+                        .font(BrandFont.wordmark(size: 17))
+                        .tracking(2.8)
+                        .foregroundColor(isNight ? Color(hex: 0xE0F2FE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.82))
+                    Text("When in doubt, ask the ball.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(isNight ? Color(hex: 0xE2E8F0).opacity(0.55) : Color(hex: 0x27221D).opacity(0.55))
+                }
+                .padding(.bottom, 48)
             }
         }
         .frame(width: 540, height: 675) // Rendered at 2x -> 1080x1350
