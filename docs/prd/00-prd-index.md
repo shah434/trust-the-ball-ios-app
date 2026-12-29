@@ -28,7 +28,8 @@ Goal: Ship a tiny, complete, genuinely differentiated v1.0 to App Store Connect 
 | **06** | [06-sharing-and-share-card.md](06-sharing-and-share-card.md) | Locked | 1-tap share card (`1080×1350`), `Prompts` context vs `Anytime` spoiler-free, `ZStack` symmetry |
 | **07** | [07-security-privacy-and-legal.md](07-security-privacy-and-legal.md) | Locked | Zero-PII posture, USPTO/Mattel/gambling blacklist, StoreKit 2 & UMP readiness |
 | **08** | [08-qa-and-submission.md](08-qa-and-submission.md) | Locked | Real-device + iPad compatibility QA, Manual Release runbook, metadata/4.3(b) safeguards |
-| **09** | [09-settings-and-engineering-fixes.md](09-settings-and-engineering-fixes.md) | Locked | Complete `⚙` Settings sheet (`@AppStorage`) + 5 persona-audited engineering fixes (shuffle bag, shake guard, keyboard lift, 30fps particles, contrast/4.3(b)) |
+| **09** | [09-settings-and-engineering-fixes.md](09-settings-and-engineering-fixes.md) | Locked | Complete `⚙` Settings sheet (`@AppStorage`) + 5 persona-audited engineering fixes (shuffle bag, `1.35g` shake guard, keyboard lift, 60fps async particles, contrast/4.3(b)) |
+| **10** | [10-v1-polish-and-magical-moments.md](10-v1-polish-and-magical-moments.md) | Locked | `1.0 (2)` Pearl Dark icon & Night Mode default, 3D rounded sphere shading, seamless ground shadow, ball-matched `TactileGlassButtonStyle` CTA, `AvenirNext` typography, 60fps pipeline, 5 magical moments, `1.35g` shake, `ITSAppUsesNonExemptEncryption = false` |
 
 ## Phase 2 — Write *After* v1.0 Clears App Review (v1.1)
 | # | Document | Status | Scope |

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>All 6 Skins × Trim Combos (Warm &amp; Dark) — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d0f14;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1360px;
+    margin: 0 auto 30px;
+  }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #94a3b8; margin-top: 6px; max-width: 760px; line-height: 1.45; }
+
+  .skins-grid {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 28px;
+  }
+  .skin-card {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 26px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .skin-name {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f8fafc;
+  }
+  .trim-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .trim-pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .trim-pill.active {
+    background: rgba(254, 243, 199, 0.16);
+    border-color: rgba(254, 243, 199, 0.55);
+    color: #fef3c7;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* Compact Phone Frame */
+  .phone {
+    height: 360px;
+    border-radius: 28px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .phone.warm {
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f2ea 55%, #e6dfd1 100%);
+    color: #221d18;
+  }
+  .phone.night {
+    background: radial-gradient(circle at 50% 38%, #162447 0%, #0a1022 55%, #040711 100%);
+    color: #f8fafc;
+  }
+  .ambient {
+    position: absolute;
+    inset: -20px;
+    pointer-events: none;
+    opacity: 0.70;
+    z-index: 1;
+  }
+  .top-lbl {
+    padding: 12px 14px 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 5;
+  }
+  .mode-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .chip {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    backdrop-filter: blur(12px);
+  }
+  .warm .chip {
+    background: rgba(255,255,255,0.68);
+    border: 1px solid var(--t-chip-w);
+    color: #221d18;
+  }
+  .night .chip {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid var(--t-chip-n);
+    color: #f8fafc;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+  .ball {
+    width: 158px;
+    height: 158px;
+    border-radius: 50%;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .ball:active { transform: scale(0.96); }
+  .porthole {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1b4694 0%, #0b1c40 58%, #030712 100%);
+    border: 1.25px solid var(--t-porthole);
+    box-shadow: inset 0 10px 20px rgba(0,0,0,0.92), 0 0 10px var(--t-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #f4f7ff;
+    text-shadow: 0 0 10px rgba(147,197,253,0.45);
+  }
+
+  .dock {
+    padding: 4px 12px 14px;
+    z-index: 5;
+  }
+  .cta {
+    width: 100%;
+    height: 36px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--t-cta);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 var(--t-cta), 0 8px 16px rgba(0,0,0,0.22);
+  }
+  .card-note {
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Recommended Skin × Trim Combos (Warm &amp; Dark)</h1>
+    <p>Each of your 6 skins paired with its best-matched subtle trim options. Click any trim pill on a skin card to compare pairings across Warm Day and Night Sky.</p>
+  </header>
+
+  <div class="skins-grid" id="grid"></div>
+
+  <script>
+    const trimDefs = {
+      gold:     { name: "Champagne Gold", porthole: "rgba(254,243,199,0.40)", glow: "rgba(253,230,138,0.12)", cta: "rgba(254,243,199,0.30)", chipW: "rgba(212,175,55,0.20)", chipN: "rgba(253,230,138,0.18)" },
+      rose:     { name: "Rose Gold",      porthole: "rgba(251,207,232,0.42)", glow: "rgba(244,166,152,0.14)", cta: "rgba(249,196,184,0.32)", chipW: "rgba(190,118,106,0.22)", chipN: "rgba(249,196,184,0.20)" },
+      platinum: { name: "Platinum",       porthole: "rgba(241,245,249,0.42)", glow: "rgba(226,232,240,0.12)", cta: "rgba(241,245,249,0.32)", chipW: "rgba(100,116,139,0.20)", chipN: "rgba(241,245,249,0.18)" },
+      ice:      { name: "Ice Blue",       porthole: "rgba(186,230,253,0.45)", glow: "rgba(125,211,252,0.14)", cta: "rgba(186,230,253,0.32)", chipW: "rgba(59,130,246,0.18)",  chipN: "rgba(147,197,253,0.22)" },
+      bronze:   { name: "Warm Bronze",    porthole: "rgba(230,194,128,0.44)", glow: "rgba(217,159,78,0.14)",  cta: "rgba(230,194,128,0.32)", chipW: "rgba(161,114,52,0.22)",  chipN: "rgba(230,194,128,0.20)" },
+      mint:     { name: "Seafoam Mint",   porthole: "rgba(167,243,208,0.42)", glow: "rgba(45,212,191,0.14)",  cta: "rgba(167,243,208,0.30)", chipW: "rgba(20,184,166,0.20)",  chipN: "rgba(167,243,208,0.20)" }
+    };
+
+    const skins = [
+      {
+        id: "slate",
+        name: "Prussian Slate",
+        hi: "#354D6B", mid: "#1B2B40", deep: "#0D1624", ambient: "rgba(59,91,130,0.26)",
+        trims: ["ice", "platinum", "gold"],
+        note: "Ice Blue keeps it crisp and architectural; Platinum feels like a steel watch bezel; Champagne Gold warms it up."
+      },
+      {
+        id: "oxblood",
+        name: "Oxblood (Blood)",
+        hi: "#7A2A33", mid: "#47151B", deep: "#1E080B", ambient: "rgba(225,29,72,0.22)",
+        trims: ["rose", "gold", "bronze"],
+        note: "Rose Gold melts into crimson naturally; Champagne Gold gives high-contrast luxury; Bronze feels vintage."
+      },
+      {
+        id: "bakelite",
+        name: "Bakelite",
+        hi: "#564131", mid: "#302218", deep: "#17100B", ambient: "rgba(156,107,59,0.24)",
+        trims: ["bronze", "gold", "platinum"],
+        note: "Warm Bronze matches 1950s radio/bakelite hardware; Champagne Gold lifts the dark espresso tone."
+      },
+      {
+        id: "amber",
+        name: "Amber",
+        hi: "#9E671E", mid: "#5C380D", deep: "#241504", ambient: "rgba(217,119,6,0.24)",
+        trims: ["gold", "bronze", "ice"],
+        note: "Champagne Gold is tonal honey-on-amber; Ice Blue creates a striking warm/cool contrast with the porthole."
+      },
+      {
+        id: "jade",
+        name: "Jade",
+        hi: "#2F7B70", mid: "#174A44", deep: "#0A2421", ambient: "rgba(45,212,191,0.22)",
+        trims: ["gold", "mint", "platinum"],
+        note: "Champagne Gold gives classic emerald-and-gold jewelry contrast; Seafoam Mint keeps it monochrome-teal."
+      },
+      {
+        id: "pearl",
+        name: "Pearl",
+        hi: "#FFFFFF", mid: "#F2EFE9", deep: "#BEB7AC", ambient: "rgba(148,163,184,0.24)",
+        isLightBall: true,
+        trims: ["platinum", "gold", "rose"],
+        note: "Platinum Silver stays clean and alabaster; Champagne Gold or Rose Gold adds a delicate jewelry-case edge."
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+
+    skins.forEach(skin => {
+      const card = document.createElement("div");
+      card.className = "skin-card";
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+      head.innerHTML = `<div class="skin-name">${skin.name}</div>`;
+
+      const pills = document.createElement("div");
+      pills.className = "trim-pills";
+
+      skin.trims.forEach((tKey, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "trim-pill" + (idx === 0 ? " active" : "");
+        btn.textContent = trimDefs[tKey].name;
+        btn.onclick = () => {
+          pills.querySelectorAll(".trim-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyTrimToCard(card, tKey);
+        };
+        pills.appendChild(btn);
+      });
+      head.appendChild(pills);
+
+      const pair = document.createElement("div");
+      pair.className = "pair";
+
+      ["warm", "night"].forEach(mode => {
+        const phone = document.createElement("div");
+        phone.className = `phone ${mode}`;
+        const ctaText = skin.isLightBall ? "#18181b" : "#ffffff";
+        const ctaBg = `linear-gradient(180deg, ${skin.hi} 0%, ${skin.mid} 54%, ${skin.deep} 100%)`;
+        const ballBg = `radial-gradient(circle at 28% 22%, rgba(255,255,255,${skin.isLightBall ? 0.65 : 0.34}) 0%, transparent 45%), radial-gradient(circle at 32% 26%, ${skin.hi} 0%, ${skin.mid} 48%, ${skin.deep} 90%)`;
+        const ballShadow = skin.isLightBall
+          ? `inset 0 6px 12px rgba(255,255,255,0.8), inset 0 -12px 20px rgba(80,72,62,0.25), 0 12px 24px rgba(0,0,0,0.22)`
+          : `inset 0 6px 12px rgba(255,255,255,0.24), inset 0 -14px 22px rgba(0,0,0,0.72), 0 14px 26px rgba(0,0,0,0.30)`;
+
+        phone.innerHTML = `
+          <div class="ambient" style="background: radial-gradient(circle at 50% 48%, ${skin.ambient} 0%, transparent 70%);"></div>
+          <div class="top-lbl">
+            <span class="mode-tag">${mode === "warm" ? "Warm" : "Dark"}</span>
+            <span class="chip">↑ Share</span>
+          </div>
+          <div class="stage">
+            <div class="ball" style="background:${ballBg}; box-shadow:${ballShadow};">
+              <div class="porthole">HARD YES.</div>
+            </div>
+          </div>
+          <div class="dock">
+            <button class="cta" style="background:${ctaBg}; color:${ctaText};">SHAKE OR TAP</button>
+          </div>
+        `;
+        pair.appendChild(phone);
+      });
+
+      const note = document.createElement("div");
+      note.className = "card-note";
+      note.textContent = skin.note;
+
+      card.appendChild(head);
+      card.appendChild(pair);
+      card.appendChild(note);
+      applyTrimToCard(card, skin.trims[0]);
+      grid.appendChild(card);
+    });
+
+    function applyTrimToCard(card, trimKey) {
+      const t = trimDefs[trimKey];
+      card.style.setProperty("--t-porthole", t.porthole);
+      card.style.setProperty("--t-glow", t.glow);
+      card.style.setProperty("--t-cta", t.cta);
+      card.style.setProperty("--t-chip-w", t.chipW);
+      card.style.setProperty("--t-chip-n", t.chipN);
+    }
+  </script>
+</body>
+</html>

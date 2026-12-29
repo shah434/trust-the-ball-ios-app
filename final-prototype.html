@@ -1205,7 +1205,7 @@
     box-shadow: 0 -16px 44px rgba(0,0,0,0.65);
   }
   .sheet-handle { width: 32px; height: 3.5px; border-radius: 99px; background: currentColor; opacity: 0.16; margin: 0 auto -4px; }
-  .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 2px 10px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 2px 14px; }
   .sheet-mantra-title {
     font-family: "Josefin Sans", -apple-system, sans-serif;
     font-size: 14.5px;
@@ -1215,21 +1215,26 @@
   }
   .phone.night .sheet-mantra-title { color: #e0f2fe; }
   .sheet-mantra-sub {
-    font-family: "Josefin Sans", -apple-system, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
     opacity: 0.62;
-    margin-top: 4px;
+    margin-top: 5px;
   }
   .sheet-close {
-    width: 26px; height: 26px; border-radius: 99px; border: none;
-    background: rgba(39, 34, 29, 0.07); color: inherit;
-    font-size: 15px; line-height: 1; display: grid; place-items: center;
-    cursor: pointer; opacity: 0.72; transition: opacity 0.15s ease, transform 0.12s ease;
+    width: 28px; height: 28px; border-radius: 99px;
+    border: 1px solid rgba(39, 34, 29, 0.08);
+    background: rgba(39, 34, 29, 0.05); color: rgba(39, 34, 29, 0.68);
+    display: grid; place-items: center; flex-shrink: 0;
+    cursor: pointer; margin-top: -2px;
+    transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
   }
   .sheet-close:active { transform: scale(0.92); opacity: 1; }
-  .phone.night .sheet-close { background: rgba(255, 255, 255, 0.09); }
+  .phone.night .sheet-close {
+    background: rgba(147, 197, 253, 0.10);
+    border-color: rgba(147, 197, 253, 0.18);
+    color: rgba(248, 250, 252, 0.78);
+  }
 
   .sheet-tabs {
     display: flex;
@@ -1462,7 +1467,12 @@
             <div class="sheet-mantra-title">TRUST THE BALL.</div>
             <div class="sheet-mantra-sub">When in doubt, ask the ball.</div>
           </div>
-          <button class="sheet-close" id="settingsDone" aria-label="Close">×</button>
+          <button class="sheet-close" id="settingsDone" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
         <div class="sheet-tabs" id="sheetTabs">
           <button class="active" data-stab="look">Look</button>

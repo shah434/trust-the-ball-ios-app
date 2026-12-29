@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trust the Ball — Interactive Glow & Spin Playground</title>
+<style>
+  :root {
+    --bg: #111012;
+    --panel: #1b1a1f;
+    --text: #f4f4f6;
+    --muted: #9ca3af;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Avenir Next", sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    gap: 22px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 720px;
+  }
+  .ctrl-group {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px;
+    padding: 6px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+  }
+  button.chip {
+    border: none;
+    background: transparent;
+    color: #d1d5db;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  button.chip.active {
+    background: #ffffff;
+    color: #111012;
+  }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .swatch.active {
+    border-color: #93c5fd;
+    transform: scale(1.12);
+  }
+
+  /* iPhone Frame */
+  .phone {
+    width: 390px;
+    height: 820px;
+    border-radius: 48px;
+    border: 2px solid rgba(255,255,255,0.14);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 54px 24px 34px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.55);
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+  .phone.day {
+    background: radial-gradient(circle at 50% 48%, #ffffff 0%, #f6f5f1 55%, #ebe8df 100%);
+    color: #27221d;
+  }
+  .phone.night {
+    background: radial-gradient(circle at 50% 48%, #1b294a 0%, #0b1020 55%, #060913 100%);
+    color: #f8fafc;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wordmark {
+    font-family: "Avenir Next", -apple-system, sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.14em;
+  }
+  .gear {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(39,34,29,0.10);
+    background: rgba(255,253,249,0.86);
+    color: rgba(39,34,29,0.76);
+  }
+  .phone.night .gear {
+    background: linear-gradient(to bottom, rgba(42,60,102,0.55), rgba(22,33,58,0.62));
+    border-color: rgba(147,197,253,0.22);
+    color: rgba(248,250,252,0.88);
+  }
+  .question {
+    text-align: center;
+    font-family: "Avenir Next", -apple-system, sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    opacity: 0.52;
+    margin-top: 38px;
+  }
+
+  /* Ball Stage */
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 1;
+    perspective: 900px;
+  }
+  .shadow-ambient {
+    position: absolute;
+    width: 240px;
+    height: 44px;
+    border-radius: 50%;
+    transform: translateY(155px);
+    background: radial-gradient(closest-side, rgba(58,48,36,0.28) 0%, rgba(58,48,36,0.12) 45%, rgba(58,48,36,0.03) 75%, transparent 100%);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+  .shadow-contact {
+    display: none;
+  }
+  .phone.night .shadow-ambient {
+    background: radial-gradient(closest-side, rgba(2,6,23,0.58) 0%, rgba(2,6,23,0.26) 45%, rgba(2,6,23,0.06) 75%, transparent 100%);
+  }
+
+  .ball-wrap {
+    width: 296px;
+    height: 296px;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    transform-style: preserve-3d;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ball-wrap:active {
+    transform: scale(0.968);
+  }
+
+  /* Option B outer halo */
+  .outer-halo {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 0 28px 6px rgba(255,255,255,0.92), inset 0 0 12px rgba(255,255,255,0.65);
+    border: 2px solid rgba(255,255,255,0.85);
+    transition: opacity 0.25s ease;
+  }
+  .ball-wrap.glow-outer .outer-halo {
+    opacity: 1;
+  }
+
+  .ball-shell {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transition: transform 0.85s cubic-bezier(0.20, 1.0, 0.32, 1.0), box-shadow 0.3s ease;
+    box-shadow:
+      0 14px 28px rgba(58,48,36,0.22),
+      inset 3px 4px 8px rgba(255,255,255,0.26),
+      inset -2px -3px 8px rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .phone.night .ball-shell {
+    box-shadow:
+      0 14px 28px rgba(2,6,23,0.58),
+      inset 3px 4px 8px rgba(255,255,255,0.34),
+      inset -2px -3px 8px rgba(255,255,255,0.16);
+  }
+  .catchlight {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 28% 22%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 28%, transparent 58%);
+    pointer-events: none;
+  }
+  .bounce-light {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 64%, rgba(0,0,0,0.40) 100%),
+      radial-gradient(circle at 78% 80%, rgba(255,255,255,0.24) 0%, transparent 48%);
+    pointer-events: none;
+  }
+
+  .porthole {
+    position: absolute;
+    width: 206px;
+    height: 206px;
+    top: 45px;
+    left: 45px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #16397a 0%, #0a1a3a 56%, #030712 92%, rgba(3,7,18,0.96) 100%);
+    border: none;
+    box-shadow: inset 0 0 18px rgba(2,6,18,0.85), 0 0 16px rgba(0,0,0,0.28);
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    text-align: center;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .ball-wrap.glow-inner .porthole {
+    border: none;
+    box-shadow: inset 0 0 18px rgba(2,6,18,0.85), 0 0 16px rgba(0,0,0,0.28);
+  }
+  .ball-wrap.aurora .porthole {
+    border-color: #e0f2fe;
+    box-shadow: 0 0 26px rgba(186,230,253,0.85);
+  }
+
+  .verdict {
+    font-size: 25px;
+    font-weight: 800;
+    color: #eef4ff;
+    text-shadow: 0 0 14px rgba(147,197,253,0.55);
+    transition: opacity 0.22s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  }
+  .ball-wrap.rolling .verdict {
+    opacity: 0.15;
+    transform: scale(0.84);
+    filter: blur(5px);
+  }
+
+  /* Bottom Controls */
+  .bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cta {
+    width: 100%;
+    height: 56px;
+    border-radius: 999px;
+    border: 1.25px solid rgba(255,255,255,0.28);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.26);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+  }
+  .cta:active {
+    transform: translateY(2.5px) scale(0.962);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.20);
+  }
+  .mode-pill {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: #e6e2d8;
+    border: 1px solid rgba(39,34,29,0.07);
+  }
+  .phone.night .mode-pill {
+    background: rgba(10,15,30,0.56);
+    border-color: rgba(147,197,253,0.12);
+  }
+  .mode-opt {
+    text-align: center;
+    padding: 9px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    color: #6b645c;
+  }
+  .mode-opt.active {
+    background: #fffdf9;
+    color: #221d18;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  .phone.night .mode-opt { color: rgba(226,232,240,0.72); }
+  .phone.night .mode-opt.active {
+    background: linear-gradient(to bottom, rgba(42,60,102,0.72), rgba(22,33,58,0.78));
+    color: #f8fafc;
+  }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Spin Style</span>
+    <button class="chip active" onclick="setSpinMode('auto', this)">Auto (Sweep / Slow Whip)</button>
+    <button class="chip" onclick="setSpinMode('sweep', this)">Shine Sweep</button>
+    <button class="chip" onclick="setSpinMode('whip', this)">Slow Whip</button>
+    <button class="chip" onclick="setSpinMode('flip3d', this)">3D Coin Flip</button>
+    <button class="chip" onclick="setSpinMode('gyro', this)">Gyro Orbit</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Theme</span>
+    <button class="chip active" onclick="setTheme('day', this)">Warm Day</button>
+    <button class="chip" onclick="setTheme('night', this)">Starry Night</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Ball</span>
+    <button class="swatch active" style="background: linear-gradient(135deg,#564131,#17100B)" onclick="setSkin('bakelite', this)" title="Bakelite"></button>
+    <button class="swatch" style="background: linear-gradient(135deg,#454954,#111318)" onclick="setSkin('obsidian', this)" title="Obsidian"></button>
+    <button class="swatch" style="background: linear-gradient(135deg,#2F7B70,#0A2421)" onclick="setSkin('jade', this)" title="Jade"></button>
+    <button class="swatch" style="background: linear-gradient(135deg,#7A2A33,#1E080B)" onclick="setSkin('oxblood', this)" title="Oxblood"></button>
+    <button class="swatch" style="background: linear-gradient(135deg,#9E671E,#241504)" onclick="setSkin('amber', this)" title="Amber"></button>
+    <button class="swatch" style="background: linear-gradient(135deg,#FFFFFF,#BEB7AC)" onclick="setSkin('pearl', this)" title="Pearl"></button>
+  </div>
+</div>
+
+<div id="phone" class="phone day">
+  <div class="header">
+    <div class="wordmark">TRUST THE BALL</div>
+    <div class="gear">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+  </div>
+
+  <div class="question">Ask anything...</div>
+
+  <div class="stage">
+    <div class="shadow-ambient"></div>
+    <div class="shadow-contact"></div>
+    <div id="ball" class="ball-wrap glow-inner" onclick="roll()">
+      <div class="outer-halo"></div>
+      <div id="shell" class="ball-shell">
+        <div class="bounce-light"></div>
+        <div class="catchlight"></div>
+      </div>
+      <div class="porthole">
+        <div id="verdict" class="verdict">LATE NIGHT.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <button id="cta" class="cta" onclick="roll()">SHAKE OR TAP</button>
+    <div class="mode-pill">
+      <div class="mode-opt active">Classic</div>
+      <div class="mode-opt">Feeling Lucky</div>
+    </div>
+  </div>
+</div>
+
+<p class="hint">Click the ball or <b>SHAKE OR TAP</b> to watch the outer specular shine spin while the verdict stays upright.</p>
+
+<script>
+  const skins = {
+    bakelite: { hi:'#564131', mid:'#302218', deep:'#17100B', text:'#ffffff' },
+    obsidian: { hi:'#454954', mid:'#24272E', deep:'#111318', text:'#ffffff' },
+    jade:     { hi:'#2F7B70', mid:'#174A44', deep:'#0A2421', text:'#ffffff' },
+    oxblood:  { hi:'#7A2A33', mid:'#47151B', deep:'#1E080B', text:'#ffffff' },
+    amber:    { hi:'#9E671E', mid:'#5C380D', deep:'#241504', text:'#ffffff' },
+    pearl:    { hi:'#FFFFFF', mid:'#F2EFE9', deep:'#BEB7AC', text:'#18181B' },
+  };
+  const verdicts = ['YES.', 'ABSOLUTELY.', 'DO IT.', 'NOT TODAY.', 'TRUST YOUR GUT.', 'SIGNS POINT YES.', 'WAIT ON IT.', 'ASK AGAIN.'];
+  let spinDeg = 0;
+  let flipDeg = 0;
+  let isRolling = false;
+  let currentSkin = 'bakelite';
+  let spinMode = 'auto';
+
+  function setSpinMode(mode, btn) {
+    spinMode = mode;
+    btn.parentElement.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    roll();
+  }
+
+  function applySkin(name) {
+    currentSkin = name;
+    const s = skins[name];
+    document.getElementById('shell').style.background =
+      `radial-gradient(circle at 30% 24%, ${s.hi} 0%, ${s.mid} 46%, ${s.deep} 88%, #070504 100%)`;
+    const cta = document.getElementById('cta');
+    cta.style.background = `linear-gradient(to bottom, ${s.hi}, ${s.mid}, ${s.deep})`;
+    cta.style.color = s.text;
+  }
+
+  function setGlow(mode, btn) {
+    const ball = document.getElementById('ball');
+    ball.classList.remove('glow-inner', 'glow-outer');
+    if (mode === 'inner') ball.classList.add('glow-inner');
+    if (mode === 'outer') ball.classList.add('glow-outer');
+    btn.parentElement.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setTheme(theme, btn) {
+    const phone = document.getElementById('phone');
+    phone.classList.remove('day', 'night');
+    phone.classList.add(theme);
+    btn.parentElement.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (theme === 'night') applySkin('pearl');
+    else applySkin('bakelite');
+  }
+
+  function setSkin(name, btn) {
+    applySkin(name);
+    btn.parentElement.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function roll() {
+    if (isRolling) return;
+    isRolling = true;
+    const ball = document.getElementById('ball');
+    const shell = document.getElementById('shell');
+    const v = document.getElementById('verdict');
+
+    ball.classList.add('rolling');
+    ball.classList.remove('aurora');
+    const dir = Math.random() > 0.5 ? 1 : -1;
+
+    const activeSpin = spinMode === 'auto' ? (Math.random() > 0.5 ? 'sweep' : 'whip') : spinMode;
+
+    if (activeSpin === 'sweep') {
+      shell.style.transition = 'transform 0.72s cubic-bezier(0.22, 0.85, 0.35, 1)';
+      spinDeg += dir * (60 + Math.random() * 40);
+      shell.style.transform = `rotate(${spinDeg}deg)`;
+    } else if (activeSpin === 'flip3d') {
+      ball.style.transition = 'transform 0.72s cubic-bezier(0.22, 1.0, 0.36, 1)';
+      flipDeg += 360;
+      ball.style.transform = `rotateY(${flipDeg}deg) scale(1.03)`;
+      setTimeout(() => { ball.style.transform = `rotateY(${flipDeg}deg) scale(1)`; }, 360);
+    } else if (activeSpin === 'gyro') {
+      ball.style.transition = 'transform 0.24s ease-out';
+      shell.style.transition = 'transform 0.70s ease-out';
+      ball.style.transform = `rotateX(16deg) rotateY(${18 * dir}deg)`;
+      spinDeg += dir * 95;
+      shell.style.transform = `rotate(${spinDeg}deg)`;
+      setTimeout(() => {
+        ball.style.transform = `rotateX(-12deg) rotateY(${-14 * dir}deg)`;
+      }, 220);
+      setTimeout(() => {
+        ball.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      }, 460);
+    } else if (activeSpin === 'whip') {
+      shell.style.transition = 'transform 1.02s cubic-bezier(0.16, 1.16, 0.30, 1)';
+      spinDeg += dir * (360 + Math.random() * 120);
+      shell.style.transform = `rotate(${spinDeg}deg)`;
+    }
+
+    setTimeout(() => {
+      v.textContent = verdicts[Math.floor(Math.random() * verdicts.length)];
+      ball.classList.remove('rolling');
+      if (Math.random() > 0.65) ball.classList.add('aurora');
+      isRolling = false;
+    }, 540);
+  }
+
+  applySkin('bakelite');
+</script>
+</body>
+</html>

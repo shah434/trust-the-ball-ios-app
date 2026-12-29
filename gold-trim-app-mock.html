@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gold Trim App Mock (Warm &amp; Dark) — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d0f14;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1120px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #94a3b8; margin-top: 6px; max-width: 640px; line-height: 1.45; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .ctrl-btn.active {
+    background: rgba(253, 230, 138, 0.18);
+    border-color: rgba(253, 230, 138, 0.62);
+    color: #fef3c7;
+  }
+
+  .grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 32px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+  .col-note {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  /* Phone Frame */
+  .phone {
+    width: 320px;
+    height: 672px;
+    border-radius: 46px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+  }
+  .phone.warm {
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f2ea 55%, #e6dfd1 100%);
+    color: #221d18;
+  }
+  .phone.night {
+    background: radial-gradient(circle at 50% 38%, #162447 0%, #0a1022 55%, #040711 100%);
+    color: #f8fafc;
+  }
+
+  .island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 26px;
+    border-radius: 99px;
+    background: #0b0c10;
+    z-index: 40;
+  }
+
+  /* Ambient Light (70% match ball) */
+  .ambient-wash {
+    position: absolute;
+    inset: -40px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.70;
+    transition: background 0.45s ease;
+  }
+  .ambient-ring {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    filter: blur(28px);
+    opacity: 0.56;
+    animation: breathe 5.5s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.95); }
+    50%      { transform: translate(-50%, -50%) scale(1.06); }
+  }
+
+  /* Layered Glass Top Chrome */
+  .top-bar {
+    padding: 50px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+  }
+  .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .glass-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+  .glass-chip.icon-only { width: 32px; padding: 0; }
+  .warm .glass-chip {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 253, 249, 0.44));
+    border: 1px solid var(--trim-chip-warm, rgba(212, 175, 55, 0.18));
+    box-shadow: 0 4px 14px rgba(39, 34, 29, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: #221d18;
+  }
+  .night .glass-chip {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--trim-chip-night, rgba(253, 230, 138, 0.16));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    color: #f8fafc;
+  }
+
+  /* Clean Floating Question (No Glass) */
+  .prompt-slot {
+    padding: 14px 24px 4px;
+    text-align: center;
+    z-index: 20;
+  }
+  .prompt-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.28;
+  }
+  .warm .prompt-text { color: #141416; }
+  .night .prompt-text { color: #f8fafc; }
+
+  /* Full-Bleed Hero Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+  }
+  .ball {
+    width: 262px;
+    height: 262px;
+    border-radius: 50%;
+    padding: 40px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
+  }
+  .ball:active { transform: scale(0.962); }
+  .ball.rolling { animation: wobble 0.50s ease-in-out; }
+  @keyframes wobble {
+    0%   { transform: rotate(0deg) scale(1); }
+    25%  { transform: rotate(7deg) translateY(-7px) scale(1.02); }
+    60%  { transform: rotate(-5deg) translateY(3px) scale(0.99); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  /* Subtle Trim Porthole */
+  .porthole {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1b4694 0%, #0b1c40 58%, #030712 100%);
+    border: 1.25px solid var(--trim-porthole, rgba(254, 243, 199, 0.38));
+    box-shadow:
+      inset 0 14px 28px rgba(0, 0, 0, 0.92),
+      0 0 10px var(--trim-glow, rgba(253, 230, 138, 0.10)),
+      inset 0 0 4px var(--trim-glow, rgba(254, 243, 199, 0.08));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #f4f7ff;
+    text-shadow: 0 0 12px rgba(147, 197, 253, 0.45);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .ground-shadow {
+    width: 220px;
+    height: 36px;
+    border-radius: 50%;
+    margin-top: -12px;
+    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.08) 50%, transparent 76%);
+  }
+  .night .ground-shadow {
+    background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.68) 0%, rgba(2, 6, 23, 0.24) 50%, transparent 76%);
+  }
+
+  /* Bottom Dock */
+  .dock {
+    padding: 8px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+  }
+  .esc {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+  }
+  .warm .esc { color: var(--trim-esc-warm, #7a6640); }
+  .night .esc { color: var(--trim-esc-night, rgba(254, 243, 199, 0.76)); }
+
+  .glass-cta {
+    width: 100%;
+    height: 54px;
+    border-radius: 99px;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  }
+  .glass-cta:active { transform: translateY(3px) scale(0.955); }
+
+  .glass-mode-pill {
+    display: flex;
+    padding: 3px;
+    border-radius: 99px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .warm .glass-mode-pill {
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid var(--trim-chip-warm, rgba(212, 175, 55, 0.18));
+    box-shadow: 0 4px 14px rgba(39, 34, 29, 0.06);
+  }
+  .night .glass-mode-pill {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--trim-chip-night, rgba(253, 230, 138, 0.14));
+  }
+  .mode-opt {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 99px;
+    opacity: 0.65;
+  }
+  .mode-opt.active { opacity: 1; }
+  .warm .mode-opt.active {
+    background: rgba(255, 255, 255, 0.92);
+    color: #18181b;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .night .mode-opt.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fef3c7;
+    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.28);
+  }
+
+  /* SKIN: OXBLOOD (BLOOD) + GOLD TRIM */
+  .skin-oxblood .ambient-wash {
+    background: radial-gradient(circle at 50% 48%, rgba(225, 29, 72, 0.20) 0%, rgba(253, 230, 138, 0.06) 42%, transparent 72%);
+  }
+  .skin-oxblood .ambient-ring {
+    background: radial-gradient(circle, rgba(225, 29, 72, 0.30) 0%, transparent 68%);
+  }
+  .skin-oxblood .ball {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.06) 24%, transparent 45%),
+      radial-gradient(circle at 32% 26%, #8f2d38 0%, #56161e 48%, #23070b 88%, #160407 100%);
+    box-shadow:
+      inset 0 8px 18px rgba(253, 230, 138, 0.24),
+      inset 0 -20px 32px rgba(20, 4, 7, 0.78),
+      0 22px 46px rgba(71, 21, 27, 0.34),
+      0 0 26px rgba(225, 29, 72, 0.22);
+  }
+  .skin-oxblood .glass-cta {
+    background: linear-gradient(180deg, rgba(143, 45, 56, 0.88) 0%, rgba(86, 22, 30, 0.94) 55%, rgba(35, 7, 11, 0.98) 100%);
+    border: 1px solid var(--trim-cta, rgba(254, 243, 199, 0.28));
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 var(--trim-cta, rgba(254, 243, 199, 0.26)), 0 12px 26px rgba(35, 7, 11, 0.32);
+  }
+
+  /* SKIN: PRUSSIAN SLATE + GOLD TRIM */
+  .skin-slate .ambient-wash {
+    background: radial-gradient(circle at 50% 48%, rgba(59, 91, 130, 0.24) 0%, rgba(253, 230, 138, 0.06) 42%, transparent 72%);
+  }
+  .skin-slate .ambient-ring {
+    background: radial-gradient(circle, rgba(59, 91, 130, 0.34) 0%, transparent 68%);
+  }
+  .skin-slate .ball {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 24%, transparent 45%),
+      radial-gradient(circle at 32% 26%, #354d6b 0%, #1b2b40 48%, #0d1624 88%, #080e17 100%);
+    box-shadow:
+      inset 0 8px 18px rgba(253, 230, 138, 0.22),
+      inset 0 -20px 32px rgba(4, 9, 20, 0.76),
+      0 22px 46px rgba(13, 22, 36, 0.34),
+      0 0 26px rgba(59, 91, 130, 0.24);
+  }
+  .skin-slate .glass-cta {
+    background: linear-gradient(180deg, rgba(53, 77, 107, 0.88) 0%, rgba(27, 43, 64, 0.94) 55%, rgba(13, 22, 36, 0.98) 100%);
+    border: 1px solid var(--trim-cta, rgba(254, 243, 199, 0.26));
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 var(--trim-cta, rgba(254, 243, 199, 0.24)), 0 12px 26px rgba(13, 22, 36, 0.32);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gold Trim App Mock (Warm &amp; Dark)</h1>
+      <p>Champagne-gold porthole ring (<code>#FDE68A</code>), warm gold rim highlights on the layered glass CTA &amp; chips, and 70% ball-matched ambient lighting. Switch between <strong>Oxblood (Blood)</strong> and <strong>Prussian Slate</strong> below.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn active" onclick="setSkin('skin-oxblood', this)">Skin: Oxblood</button>
+      <button class="ctrl-btn" onclick="setSkin('skin-slate', this)">Skin: Prussian Slate</button>
+      <span style="width:1px;background:rgba(255,255,255,0.14);margin:0 4px;"></span>
+      <button class="ctrl-btn trim-btn active" onclick="setTrim('gold', this)">Champagne Gold</button>
+      <button class="ctrl-btn trim-btn" onclick="setTrim('rose', this)">Rose Gold</button>
+      <button class="ctrl-btn trim-btn" onclick="setTrim('platinum', this)">Platinum Silver</button>
+      <button class="ctrl-btn trim-btn" onclick="setTrim('ice', this)">Ice Blue</button>
+      <button class="ctrl-btn trim-btn" onclick="setTrim('bronze', this)">Warm Bronze</button>
+      <button class="ctrl-btn trim-btn" onclick="setTrim('gunmetal', this)">Gunmetal</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Warm Day -->
+    <div class="col">
+      <div class="col-title">Warm Day · Gold Trim</div>
+      <div class="phone warm skin-oxblood" id="phone-warm">
+        <div class="island"></div>
+        <div class="ambient-wash"></div>
+        <div class="ambient-ring"></div>
+
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="glass-chip">↑ Share</span>
+            <span class="glass-chip icon-only">⚙</span>
+          </div>
+        </div>
+
+        <div class="prompt-slot">
+          <div class="prompt-text">“Should we go to the next spot?”</div>
+        </div>
+
+        <div class="stage">
+          <div class="ball" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="glass-cta" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="glass-mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Gold porthole bezel + warm gold glass rim against the cream canvas.</div>
+    </div>
+
+    <!-- Night Sky -->
+    <div class="col">
+      <div class="col-title">Night Sky · Gold Trim</div>
+      <div class="phone night skin-oxblood" id="phone-night">
+        <div class="island"></div>
+        <div class="ambient-wash"></div>
+        <div class="ambient-ring"></div>
+
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="glass-chip">↑ Share</span>
+            <span class="glass-chip icon-only">⚙</span>
+          </div>
+        </div>
+
+        <div class="prompt-slot">
+          <div class="prompt-text">“Should we go to the next spot?”</div>
+        </div>
+
+        <div class="stage">
+          <div class="ball" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="glass-cta" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="glass-mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Gold porthole trim + subtle gold border on glass chips &amp; CTA against midnight sky.</div>
+    </div>
+  </div>
+
+  <script>
+    const verdicts = ["HARD YES.", "100% YES.", "GO FOR IT.", "HARD NO.", "SKIP IT.", "MAYBE."];
+
+    const trims = {
+      gold: {
+        porthole: "rgba(254, 243, 199, 0.38)",
+        glow: "rgba(253, 230, 138, 0.12)",
+        cta: "rgba(254, 243, 199, 0.28)",
+        chipWarm: "rgba(212, 175, 55, 0.18)",
+        chipNight: "rgba(253, 230, 138, 0.16)",
+        escWarm: "#7a6640",
+        escNight: "rgba(254, 243, 199, 0.78)"
+      },
+      rose: {
+        porthole: "rgba(251, 207, 232, 0.40)",
+        glow: "rgba(244, 166, 152, 0.14)",
+        cta: "rgba(249, 196, 184, 0.30)",
+        chipWarm: "rgba(190, 118, 106, 0.20)",
+        chipNight: "rgba(249, 196, 184, 0.18)",
+        escWarm: "#7d4f49",
+        escNight: "rgba(252, 213, 206, 0.80)"
+      },
+      platinum: {
+        porthole: "rgba(241, 245, 249, 0.40)",
+        glow: "rgba(226, 232, 240, 0.12)",
+        cta: "rgba(241, 245, 249, 0.30)",
+        chipWarm: "rgba(100, 116, 139, 0.18)",
+        chipNight: "rgba(241, 245, 249, 0.18)",
+        escWarm: "#52525b",
+        escNight: "rgba(226, 232, 240, 0.80)"
+      },
+      ice: {
+        porthole: "rgba(186, 230, 253, 0.44)",
+        glow: "rgba(125, 211, 252, 0.14)",
+        cta: "rgba(186, 230, 253, 0.32)",
+        chipWarm: "rgba(59, 130, 246, 0.16)",
+        chipNight: "rgba(147, 197, 253, 0.20)",
+        escWarm: "#3b5b82",
+        escNight: "#93c5fd"
+      },
+      bronze: {
+        porthole: "rgba(230, 194, 128, 0.42)",
+        glow: "rgba(217, 159, 78, 0.12)",
+        cta: "rgba(230, 194, 128, 0.30)",
+        chipWarm: "rgba(161, 114, 52, 0.20)",
+        chipNight: "rgba(230, 194, 128, 0.18)",
+        escWarm: "#735126",
+        escNight: "rgba(230, 194, 128, 0.82)"
+      },
+      gunmetal: {
+        porthole: "rgba(148, 163, 184, 0.30)",
+        glow: "rgba(148, 163, 184, 0.08)",
+        cta: "rgba(148, 163, 184, 0.22)",
+        chipWarm: "rgba(71, 85, 105, 0.14)",
+        chipNight: "rgba(148, 163, 184, 0.14)",
+        escWarm: "#475569",
+        escNight: "#94a3b8"
+      }
+    };
+
+    function setTrim(key, btn) {
+      document.querySelectorAll(".trim-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const t = trims[key];
+      const root = document.documentElement;
+      root.style.setProperty("--trim-porthole", t.porthole);
+      root.style.setProperty("--trim-glow", t.glow);
+      root.style.setProperty("--trim-cta", t.cta);
+      root.style.setProperty("--trim-chip-warm", t.chipWarm);
+      root.style.setProperty("--trim-chip-night", t.chipNight);
+      root.style.setProperty("--trim-esc-warm", t.escWarm);
+      root.style.setProperty("--trim-esc-night", t.escNight);
+    }
+
+    function setSkin(skinClass, btn) {
+      document.querySelectorAll(".controls .ctrl-btn:not(.trim-btn)").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["phone-warm", "phone-night"].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove("skin-oxblood", "skin-slate");
+        el.classList.add(skinClass);
+      });
+    }
+
+    function rollBall(ballEl) {
+      ballEl.classList.remove("rolling");
+      void ballEl.offsetWidth;
+      ballEl.classList.add("rolling");
+      const porthole = ballEl.querySelector(".porthole");
+      setTimeout(() => {
+        porthole.textContent = verdicts[Math.floor(Math.random() * verdicts.length)];
+      }, 220);
+    }
+
+    function rollFromButton(btn) {
+      rollBall(btn.closest(".phone").querySelector(".ball"));
+    }
+  </script>
+</body>
+</html>

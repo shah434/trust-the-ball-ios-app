@@ -508,6 +508,7 @@
             <div class="sheet-group">
               <div class="sheet-row"><span>Shake to Roll</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
               <div class="sheet-row"><span>Haptics</span><button class="sw on" onclick="this.classList.toggle('on')"></button></div>
+              <div class="sheet-row"><span>Open to Reveal</span><button class="sw on" id="openRevealSw" onclick="this.classList.toggle('on')"></button></div>
             </div>
           </div>
         </div>
@@ -537,13 +538,10 @@
     </div>
 
     <div class="section" style="width:auto;">
-      <div class="tag">3 · Table Mode (Back Screen Up)</div>
+      <div class="tag">3 · Table Stand (~90° L-Shape)</div>
       <div class="table-surface">
-        <div class="duo-slab night theme-target" onclick="triggerAll()" title="Tap sphere on table to roll">
-          <div class="camera-bar"><span class="lens"></span><span class="lens"></span></div>
-          <div class="stars"></div>
-          <canvas class="fx" id="fxTable"></canvas>
-          <div class="hw-pill" style="margin-top:16px;margin-bottom:8px;">Shake Locked (Flat)</div>
+        <div class="duo-slab night theme-target" style="transform: rotateX(12deg) rotateZ(-4deg); height: 320px;" onclick="triggerAll()" title="Propped upright at 90° — zero camera wobble">
+          <div class="hw-pill" style="margin-top:4px;margin-bottom:8px;">90° Stand · Zero Wobble</div>
           <div class="ball-wrap" id="wrapTable">
             <div class="ball-shadow"></div>
             <div class="ball" style="width:196px;height:196px;">
@@ -555,18 +553,21 @@
     </div>
 
     <div class="section" style="width:auto;">
-      <div class="tag">4 · Pocket Mode (Button-Free)</div>
-      <div class="pocket-phone night theme-target">
+      <div class="tag">4 · Pocket Mode (Hold &amp; Unfold)</div>
+      <div class="pocket-phone night theme-target" id="pocketPhone">
         <div class="stars"></div>
         <canvas class="fx" id="fxPocket"></canvas>
-        <div class="brand" style="font-size:13px;">GUT CHECK</div>
+        <div class="brand" style="font-size:13px;">TRUST THE BALL</div>
         <div class="ball-wrap" id="wrapPocket">
           <div class="ball-shadow"></div>
-          <div class="ball" style="width:224px;height:224px;" onclick="triggerAll()">
+          <div class="ball" id="pocketBall" style="width:224px;height:224px;">
             <div class="porthole"><div class="fluid" id="fluidPocket"></div><div><div class="readout idle" id="wordPocket" style="font-size:17.5px;">ASK AWAY.</div><div class="pips" id="pipsPocket"></div></div></div>
           </div>
         </div>
-        <div class="pocket-hint">Tap or Shake</div>
+        <div style="display:flex;gap:8px;align-items:center;position:relative;z-index:6;">
+          <button class="t-btn" id="unfoldRevealBtn" style="padding:5px 11px;font-size:10px;display:none;" onclick="completeUnfoldReveal()">Unfold to Reveal ↗</button>
+          <button class="t-btn" style="padding:5px 10px;font-size:10px;" onclick="closeResetDuo()">Close &amp; Reset</button>
+        </div>
       </div>
     </div>
   </div>
@@ -755,6 +756,44 @@
       } else {
         rollMainLbl.textContent = "SHAKE OR TAP";
       }
+    }
+
+    // Pocket Mode: Tap = instant roll, Hold (0.4s) = Arm "Unfold to Reveal", Close = Reset to READY.
+    let pocketHoldTimer = null, pocketArmed = false;
+    const pocketBallEl = document.getElementById("pocketBall");
+    const unfoldBtn = document.getElementById("unfoldRevealBtn");
+    pocketBallEl.addEventListener("pointerdown", () => {
+      if (rolling) return;
+      pocketArmed = false;
+      const openRevealOn = document.getElementById("openRevealSw").classList.contains("on");
+      if (!openRevealOn) return;
+      pocketHoldTimer = setTimeout(() => {
+        pocketArmed = true;
+        wordPocket.classList.add("idle");
+        wordPocket.textContent = "HOLDING...";
+        impulseFluid(0.75);
+        unfoldBtn.style.display = "inline-block";
+      }, 400);
+    });
+    pocketBallEl.addEventListener("pointerup", () => {
+      clearTimeout(pocketHoldTimer);
+      if (!pocketArmed) triggerAll();
+    });
+    pocketBallEl.addEventListener("pointerleave", () => clearTimeout(pocketHoldTimer));
+
+    function completeUnfoldReveal() {
+      pocketArmed = false;
+      unfoldBtn.style.display = "none";
+      triggerAll();
+    }
+
+    function closeResetDuo() {
+      pocketArmed = false;
+      unfoldBtn.style.display = "none";
+      seriesTarget = 1; rolls = []; renderPips(); updateUI();
+      words.forEach(w => { w.classList.add("idle"); w.textContent = "READY."; });
+      backWhisper.textContent = "";
+      backPhone.classList.remove("awake");
     }
 
     let backSleepTimer = null;

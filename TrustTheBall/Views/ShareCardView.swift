@@ -48,7 +48,7 @@ struct ShareCardView: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .minimumScaleFactor(0.8)
-                    .foregroundColor(isNight ? Color(hex: 0xE2E8F0).opacity(0.88) : Color(hex: 0x27221D).opacity(0.82))
+                    .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.88) : Color(hex: 0x27221D).opacity(0.82))
                     .padding(.horizontal, 52)
                     .padding(.top, 78)
 
@@ -84,7 +84,7 @@ struct ShareCardView: View {
                     Text(verdict.text)
                         .font(.system(size: 22, weight: .heavy))
                         .multilineTextAlignment(.center)
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                         .frame(width: 164)
                         .shadow(color: Color(hex: 0x93C5FD).opacity(0.5), radius: 12)
                 }
@@ -93,7 +93,7 @@ struct ShareCardView: View {
                     Text("OFFICIAL RULING · \(yesCount)/\(seriesTarget) YES")
                         .font(.system(size: 13, weight: .heavy))
                         .tracking(1.6)
-                        .foregroundColor(isNight ? Color(hex: 0xBFDBFE) : Color(hex: 0x27221D).opacity(0.76))
+                        .foregroundStyle(isNight ? Color(hex: 0xBFDBFE) : Color(hex: 0x27221D).opacity(0.76))
                         .padding(.top, 26)
                 }
 
@@ -103,10 +103,10 @@ struct ShareCardView: View {
                     Text("TRUST THE BALL")
                         .font(BrandFont.wordmark(size: 17))
                         .tracking(2.8)
-                        .foregroundColor(isNight ? Color(hex: 0xE0F2FE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.82))
+                        .foregroundStyle(isNight ? Color(hex: 0xE0F2FE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.82))
                     Text("When in doubt, ask the ball.")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(isNight ? Color(hex: 0xE2E8F0).opacity(0.55) : Color(hex: 0x27221D).opacity(0.55))
+                        .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.55) : Color(hex: 0x27221D).opacity(0.55))
                 }
                 .padding(.bottom, 48)
             }
@@ -148,14 +148,4 @@ enum ShareCardRenderer {
         renderer.scale = 2.0
         return renderer.uiImage
     }
-}
-
-struct ShareSheetPresenter: UIViewControllerRepresentable {
-    let items: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

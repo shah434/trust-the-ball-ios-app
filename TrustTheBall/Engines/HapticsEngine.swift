@@ -4,6 +4,13 @@ import UIKit
 @MainActor
 final class HapticsEngine {
     private var engine: CHHapticEngine?
+    private let softGenerator = UIImpactFeedbackGenerator(style: .soft)
+    private let lightGenerator = UIImpactFeedbackGenerator(style: .light)
+    private let mediumGenerator = UIImpactFeedbackGenerator(style: .medium)
+    private let heavyGenerator = UIImpactFeedbackGenerator(style: .heavy)
+    private let rigidGenerator = UIImpactFeedbackGenerator(style: .rigid)
+    private let selectionGenerator = UISelectionFeedbackGenerator()
+    private let notificationGenerator = UINotificationFeedbackGenerator()
     var isEnabled: Bool = true
 
     init() {
@@ -11,6 +18,10 @@ final class HapticsEngine {
     }
 
     func prepare() {
+        softGenerator.prepare()
+        lightGenerator.prepare()
+        rigidGenerator.prepare()
+        selectionGenerator.prepare()
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
         do {
             engine = try CHHapticEngine()
@@ -25,7 +36,8 @@ final class HapticsEngine {
 
     func playPress() {
         guard isEnabled else { return }
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.7)
+        softGenerator.impactOccurred(intensity: 0.84)
+        softGenerator.prepare()
     }
 
     func playRollStart(deciding: Bool) {
@@ -57,20 +69,47 @@ final class HapticsEngine {
                 return
             }
         }
-        UIImpactFeedbackGenerator(style: deciding ? .heavy : .medium).impactOccurred()
+        let fallback = deciding ? heavyGenerator : mediumGenerator
+        fallback.impactOccurred()
+        fallback.prepare()
     }
 
     func playReveal(isWinBurst: Bool) {
         guard isEnabled else { return }
         if isWinBurst {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            notificationGenerator.notificationOccurred(.success)
+            notificationGenerator.prepare()
         } else {
-            UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 0.85)
+            rigidGenerator.impactOccurred(intensity: 0.85)
+            rigidGenerator.prepare()
         }
     }
 
     func playSelection() {
         guard isEnabled else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        selectionGenerator.selectionChanged()
+        selectionGenerator.prepare()
+    }
+
+    func playChargeTick(progress: Double) {
+        guard isEnabled else { return }
+        let clamped = min(max(progress, 0.0), 1.0)
+        if let engine, CHHapticEngine.capabilitiesForHardware().supportsHaptics {
+            let event = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: Float(0.28 + 0.58 * clamped)),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: Float(0.35 + 0.50 * clamped))
+                ],
+                relativeTime: 0
+            )
+            if let pattern = try? CHHapticPattern(events: [event], parameters: []),
+               let player = try? engine.makePlayer(with: pattern) {
+                try? player.start(atTime: 0)
+                return
+            }
+        }
+        lightGenerator.impactOccurred(intensity: CGFloat(0.35 + 0.60 * clamped))
+        lightGenerator.prepare()
     }
 }

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Full-Bleed Hero · Layered Glass · Ambient Light — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d0f14;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1200px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  header h1 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 5px;
+    max-width: 640px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    padding: 7px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.14); }
+  .ctrl-btn:active { transform: scale(0.96); }
+  .ctrl-btn.active {
+    background: rgba(147, 197, 253, 0.22);
+    border-color: rgba(147, 197, 253, 0.55);
+    color: #ffffff;
+  }
+  .dial-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .dial-wrap input[type="range"] {
+    width: 88px;
+    accent-color: #93c5fd;
+    cursor: pointer;
+  }
+  #ambient-pct {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    min-width: 34px;
+    text-align: right;
+    color: #93c5fd;
+  }
+
+  .grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 32px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+  }
+  .col-note {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  /* Phone Frame */
+  .phone {
+    width: 320px;
+    height: 672px;
+    border-radius: 46px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.65),
+      0 0 0 1.5px rgba(255, 255, 255, 0.16);
+  }
+  .phone.warm {
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f2ea 55%, #e6dfd1 100%);
+    color: #221d18;
+  }
+  .phone.night {
+    background: radial-gradient(circle at 50% 38%, #162447 0%, #0a1022 55%, #040711 100%);
+    color: #f8fafc;
+  }
+
+  .phone.no-ambient .ambient-wash,
+  .phone.no-ambient .ambient-ring {
+    opacity: 0 !important;
+  }
+  .phone.no-ambient.warm .ball {
+    box-shadow:
+      inset 0 8px 18px rgba(191, 219, 254, 0.24),
+      inset 0 -20px 32px rgba(4, 9, 20, 0.72),
+      0 18px 32px rgba(15, 28, 54, 0.24);
+  }
+  .phone.no-ambient.night .ball {
+    box-shadow:
+      inset 0 8px 18px rgba(191, 219, 254, 0.18),
+      inset 0 -20px 34px rgba(0, 0, 0, 0.85),
+      0 22px 40px rgba(0, 0, 0, 0.62);
+  }
+  .phone.no-ambient .porthole {
+    box-shadow: inset 0 14px 28px rgba(0, 0, 0, 0.92);
+  }
+
+  .phone.no-bleed .ball {
+    width: 218px;
+    height: 218px;
+    padding: 32px;
+  }
+  .phone.no-bleed .porthole {
+    font-size: 17px;
+    padding: 14px;
+  }
+  .phone.no-bleed .ground-shadow {
+    width: 184px;
+  }
+
+  .phone.no-glass .glass-chip,
+  .phone.no-glass .prompt-pill,
+  .phone.no-glass .glass-cta,
+  .phone.no-glass .glass-mode-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .phone.no-glass.warm .glass-chip {
+    background: #f3efe6;
+    border-color: rgba(39, 34, 29, 0.12);
+    box-shadow: none;
+  }
+  .phone.no-glass.night .glass-chip {
+    background: #17213a;
+    border-color: rgba(147, 197, 253, 0.18);
+    box-shadow: none;
+  }
+  .phone.no-glass .prompt-pill {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .phone.no-glass.warm .glass-cta {
+    background: #162848;
+    border: none;
+    box-shadow: 0 6px 14px rgba(9, 19, 38, 0.25);
+  }
+  .phone.no-glass.night .glass-cta {
+    background: #1d4ed8;
+    border: none;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+  .phone.no-glass.warm .glass-mode-pill {
+    background: #e6e2d8;
+    border-color: rgba(39, 34, 29, 0.08);
+    box-shadow: none;
+  }
+  .phone.no-glass.night .glass-mode-pill {
+    background: #0a0f1e;
+    border-color: rgba(147, 197, 253, 0.10);
+  }
+
+  .island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 26px;
+    border-radius: 99px;
+    background: #0b0c10;
+    z-index: 40;
+  }
+
+  /* Full-bleed Ambient Light Layers */
+  .ambient-wash {
+    position: absolute;
+    inset: -40px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: var(--ambient-amount, 1);
+    transition: opacity 0.15s ease, background 0.5s ease;
+  }
+  .warm .ambient-wash {
+    background:
+      radial-gradient(circle at 50% 48%, var(--ambient-core, rgba(44, 72, 117, 0.26)) 0%, var(--ambient-mid, rgba(44, 72, 117, 0.10)) 40%, transparent 72%),
+      radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.9) 0%, transparent 50%),
+      radial-gradient(circle at 82% 82%, rgba(217, 199, 170, 0.45) 0%, transparent 55%);
+  }
+  .night .ambient-wash {
+    background:
+      radial-gradient(circle at 50% 48%, var(--ambient-core, rgba(148, 163, 184, 0.24)) 0%, var(--ambient-mid, rgba(71, 85, 105, 0.12)) 42%, transparent 72%),
+      radial-gradient(circle at 18% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 84% 85%, rgba(14, 165, 233, 0.12) 0%, transparent 50%);
+  }
+
+  .ambient-ring {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    filter: blur(28px);
+    opacity: calc(0.75 * var(--ambient-amount, 1));
+    animation: breathe 5.5s ease-in-out infinite;
+    background: radial-gradient(circle, var(--ambient-core, rgba(96, 165, 250, 0.34)) 0%, transparent 68%);
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.95); }
+    50%      { transform: translate(-50%, -50%) scale(1.06); }
+  }
+
+  /* Layered Glass Top Chrome */
+  .top-bar {
+    padding: 50px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+  }
+  .brand {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .glass-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .glass-chip.icon-only {
+    width: 32px;
+    padding: 0;
+  }
+  .warm .glass-chip {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 253, 249, 0.44));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(39, 34, 29, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: #221d18;
+  }
+  .night .glass-chip {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    color: #f8fafc;
+  }
+
+  /* Prompt Area (no glass pill — clean floating typography) */
+  .prompt-slot {
+    padding: 14px 24px 4px;
+    text-align: center;
+    z-index: 20;
+  }
+  .prompt-pill {
+    display: inline-block;
+    padding: 6px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.28;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .warm .prompt-pill {
+    color: #141416;
+  }
+  .night .prompt-pill {
+    color: #f8fafc;
+  }
+
+  /* Full-Bleed Hero Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+  }
+  .ball {
+    width: 262px;
+    height: 262px;
+    border-radius: 50%;
+    padding: 40px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  }
+  .ball:active { transform: scale(0.962); }
+  .ball.rolling { animation: wobble 0.50s ease-in-out; }
+  @keyframes wobble {
+    0%   { transform: rotate(0deg) scale(1); }
+    25%  { transform: rotate(7deg) translateY(-7px) scale(1.02); }
+    60%  { transform: rotate(-5deg) translateY(3px) scale(0.99); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  /* Deep Blue Sphere on Warm + Obsidian/Glass on Night */
+  .warm .ball {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 24%, transparent 45%),
+      radial-gradient(circle at 32% 26%, #2c4875 0%, #162848 48%, #091326 88%, #070f1f 100%);
+    box-shadow:
+      inset 0 8px 18px rgba(191, 219, 254, 0.28),
+      inset 0 -20px 32px rgba(4, 9, 20, 0.72),
+      0 22px 46px rgba(15, 28, 54, 0.30),
+      0 0 34px var(--ambient-core, rgba(59, 130, 246, 0.22));
+  }
+  .night .ball {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.06) 24%, transparent 45%),
+      radial-gradient(circle at 32% 26%, #3f4656 0%, #1e2330 48%, #0c0f17 88%, #06080d 100%);
+    box-shadow:
+      inset 0 8px 18px rgba(191, 219, 254, 0.22),
+      inset 0 -20px 34px rgba(0, 0, 0, 0.85),
+      0 24px 52px rgba(0, 0, 0, 0.65),
+      0 0 42px var(--ambient-core, rgba(96, 165, 250, 0.30));
+  }
+
+  .porthole {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1b4694 0%, #0b1c40 58%, #030712 100%);
+    border: 1.5px solid rgba(224, 242, 254, 0.22);
+    box-shadow:
+      inset 0 14px 28px rgba(0, 0, 0, 0.92),
+      0 0 18px var(--ambient-core, rgba(96, 165, 250, 0.28));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #eef4ff;
+    text-shadow: 0 0 16px rgba(147, 197, 253, 0.60);
+    transition: box-shadow 0.4s ease;
+  }
+
+  .ground-shadow {
+    width: 220px;
+    height: 36px;
+    border-radius: 50%;
+    margin-top: -12px;
+    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.08) 50%, transparent 76%);
+  }
+  .night .ground-shadow {
+    background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.68) 0%, rgba(2, 6, 23, 0.24) 50%, transparent 76%);
+  }
+
+  /* Layered Glass Bottom Dock */
+  .dock {
+    padding: 8px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+  }
+  .esc {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    opacity: 0.72;
+  }
+
+  /* Layered Glass CTA */
+  .glass-cta {
+    width: 100%;
+    height: 54px;
+    border-radius: 99px;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+  }
+  .glass-cta:active {
+    transform: translateY(3px) scale(0.955);
+    filter: brightness(0.94);
+  }
+  .warm .glass-cta {
+    background: linear-gradient(180deg, rgba(44, 72, 117, 0.86) 0%, rgba(22, 40, 72, 0.92) 55%, rgba(9, 19, 38, 0.96) 100%);
+    border: 1px solid rgba(191, 219, 254, 0.42);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+      0 12px 26px rgba(9, 19, 38, 0.28);
+  }
+  .night .glass-cta {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.34) 0%, rgba(30, 58, 138, 0.52) 100%);
+    border: 1px solid rgba(191, 219, 254, 0.34);
+    color: #f8fafc;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+      0 12px 28px rgba(0, 0, 0, 0.45),
+      0 0 24px rgba(59, 130, 246, 0.22);
+  }
+
+  /* Layered Glass Segmented Pill */
+  .glass-mode-pill {
+    display: flex;
+    padding: 3px;
+    border-radius: 99px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .warm .glass-mode-pill {
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 14px rgba(39, 34, 29, 0.06);
+  }
+  .night .glass-mode-pill {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .mode-opt {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 99px;
+    opacity: 0.65;
+  }
+  .mode-opt.active {
+    opacity: 1;
+  }
+  .warm .mode-opt.active {
+    background: rgba(255, 255, 255, 0.90);
+    color: #18181b;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .night .mode-opt.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Full-Bleed Hero · Layered Glass · Ambient Light</h1>
+      <p>Larger edge-to-edge sphere presence, floating Liquid Glass controls, and breathing polarity-reactive ambient light. Tap either ball or button to roll.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn active" id="toggle-bleed" onclick="toggleFeature('no-bleed', this)">Full-Bleed Hero: ON</button>
+      <button class="ctrl-btn active" id="toggle-glass" onclick="toggleFeature('no-glass', this)">Layered Glass: ON</button>
+      <button class="ctrl-btn active" id="toggle-ambient" onclick="toggleFeature('no-ambient', this)">Ambient Light: ON</button>
+      <span style="width:1px;background:rgba(255,255,255,0.14);margin:0 4px;"></span>
+      <label class="dial-wrap" title="Ambient Light Amount">
+        <span>Ambient</span>
+        <input type="range" id="ambient-dial" min="0" max="150" value="70" oninput="setAmbientAmount(this.value)" />
+        <span id="ambient-pct">70%</span>
+      </label>
+      <span style="width:1px;background:rgba(255,255,255,0.14);margin:0 4px;"></span>
+      <button class="ctrl-btn active" id="btn-match" onclick="setAmbientMode('ball', this)">Match Ball</button>
+      <button class="ctrl-btn" onclick="setAmbientMode('yes', this)">Yes</button>
+      <button class="ctrl-btn" onclick="setAmbientMode('no', this)">No</button>
+      <button class="ctrl-btn" onclick="setAmbientMode('maybe', this)">Maybe</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Warm Day Concept -->
+    <div class="col">
+      <div class="col-title">Warm Day · Deep Blue + Glass</div>
+      <div class="phone warm" id="phone-warm">
+        <div class="island"></div>
+        <div class="ambient-wash"></div>
+        <div class="ambient-ring"></div>
+
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="glass-chip">↑ Share</span>
+            <span class="glass-chip icon-only">⚙</span>
+          </div>
+        </div>
+
+        <div class="prompt-slot">
+          <div class="prompt-pill">“Should we go to the next spot?”</div>
+        </div>
+
+        <div class="stage">
+          <div class="ball" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="glass-cta" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="glass-mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Warm cream canvas with frosted glass chips, deep navy sphere, and subtle ambient halo.</div>
+    </div>
+
+    <!-- Night Sky Concept -->
+    <div class="col">
+      <div class="col-title">Night Sky · Obsidian + Glass</div>
+      <div class="phone night" id="phone-night">
+        <div class="island"></div>
+        <div class="ambient-wash"></div>
+        <div class="ambient-ring"></div>
+
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="glass-chip">↑ Share</span>
+            <span class="glass-chip icon-only">⚙</span>
+          </div>
+        </div>
+
+        <div class="prompt-slot">
+          <div class="prompt-pill">“Should we go to the next spot?”</div>
+        </div>
+
+        <div class="stage">
+          <div class="ball" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+
+        <div class="dock">
+          <div class="esc" style="color:#93c5fd">↻ BEST 2 OUT OF 3?</div>
+          <button class="glass-cta" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="glass-mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Full-bleed nocturnal glow with translucent Liquid Glass controls and refractive edge highlights.</div>
+    </div>
+  </div>
+
+  <script>
+    const verdicts = [
+      { text: "HARD YES.", polarity: "yes" },
+      { text: "COUNT ON IT.", polarity: "yes" },
+      { text: "NOT TONIGHT.", polarity: "no" },
+      { text: "SKIP IT.", polarity: "no" },
+      { text: "SLEEP ON IT.", polarity: "maybe" }
+    ];
+
+    let currentAmbientMode = "ball";
+    let currentAmbientScale = 0.70;
+
+    const ambientColors = {
+      ball: {
+        warm:  { r: 44, g: 72, b: 117, a: 0.28, midA: 0.11 }, // Deep Navy matching Warm ball
+        night: { r: 125, g: 145, b: 178, a: 0.26, midA: 0.11 } // Cool Obsidian-slate matching Night ball
+      },
+      yes: {
+        warm:  { r: 16, g: 185, b: 129, a: 0.24, midA: 0.08 },
+        night: { r: 52, g: 211, b: 153, a: 0.32, midA: 0.10 }
+      },
+      no: {
+        warm:  { r: 245, g: 158, b: 11, a: 0.24, midA: 0.08 },
+        night: { r: 251, g: 191, b: 36, a: 0.28, midA: 0.09 }
+      },
+      maybe: {
+        warm:  { r: 59, g: 130, b: 246, a: 0.22, midA: 0.08 },
+        night: { r: 147, g: 197, b: 253, a: 0.30, midA: 0.10 }
+      }
+    };
+
+    function applyAmbient(phone, mode) {
+      const isNight = phone.classList.contains("night");
+      const c = isNight ? ambientColors[mode].night : ambientColors[mode].warm;
+      const coreAlpha = Math.min(0.85, c.a * currentAmbientScale);
+      const midAlpha = Math.min(0.45, c.midA * currentAmbientScale);
+      phone.style.setProperty("--ambient-core", `rgba(${c.r}, ${c.g}, ${c.b}, ${coreAlpha.toFixed(3)})`);
+      phone.style.setProperty("--ambient-mid", `rgba(${c.r}, ${c.g}, ${c.b}, ${midAlpha.toFixed(3)})`);
+      phone.style.setProperty("--ambient-amount", currentAmbientScale);
+    }
+
+    function setAmbientAmount(val) {
+      currentAmbientScale = Number(val) / 100;
+      document.getElementById("ambient-pct").textContent = `${val}%`;
+      applyAmbient(document.getElementById("phone-warm"), currentAmbientMode);
+      applyAmbient(document.getElementById("phone-night"), currentAmbientMode);
+    }
+
+    function toggleFeature(offClass, btn) {
+      const phones = [document.getElementById("phone-warm"), document.getElementById("phone-night")];
+      const isTurningOff = !phones[0].classList.contains(offClass);
+      phones.forEach(p => p.classList.toggle(offClass, isTurningOff));
+      btn.classList.toggle("active", !isTurningOff);
+      const label = btn.textContent.split(":")[0];
+      btn.textContent = `${label}: ${isTurningOff ? "OFF" : "ON"}`;
+    }
+
+    function setAmbientMode(mode, btn) {
+      currentAmbientMode = mode;
+      btn.parentElement.querySelectorAll(".ctrl-btn:not([id^='toggle-'])").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyAmbient(document.getElementById("phone-warm"), mode);
+      applyAmbient(document.getElementById("phone-night"), mode);
+    }
+
+    function rollBall(ballEl) {
+      ballEl.classList.remove("rolling");
+      void ballEl.offsetWidth;
+      ballEl.classList.add("rolling");
+      const phone = ballEl.closest(".phone");
+      const porthole = ballEl.querySelector(".porthole");
+      setTimeout(() => {
+        const next = verdicts[Math.floor(Math.random() * verdicts.length)];
+        porthole.textContent = next.text;
+        if (currentAmbientMode !== "ball") {
+          applyAmbient(phone, next.polarity);
+        }
+      }, 220);
+    }
+
+    function rollFromButton(btn) {
+      const phone = btn.closest(".phone");
+      rollBall(phone.querySelector(".ball"));
+    }
+
+    applyAmbient(document.getElementById("phone-warm"), "ball");
+    applyAmbient(document.getElementById("phone-night"), "ball");
+  </script>
+</body>
+</html>

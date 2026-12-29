@@ -11,9 +11,11 @@ final class ShakeDetector {
     var isSuppressed: Bool = false
     var onShake: (() -> Void)?
 
-    private let threshold: Double = 2.1
-    private let axisWindow: TimeInterval = 0.18
-    private let cooldown: TimeInterval = 0.80
+    private let threshold: Double = 1.35
+    private let vectorThreshold: Double = 1.55
+    private let axisWindow: TimeInterval = 0.22
+    private let cooldown: TimeInterval = 0.75
+    private var lastVectorSpike: TimeInterval = 0
 
     func start() {
         guard manager.isAccelerometerAvailable, !manager.isAccelerometerActive else { return }
@@ -41,10 +43,18 @@ final class ShakeDetector {
             axisSpikeTimes[i] = t
         }
 
+        let vectorMag = sqrt(ax * ax + ay * ay + az * az)
         let activeAxes = axisSpikeTimes.filter { (t - $0) <= axisWindow }.count
-        if activeAxes >= 2 {
+        let doubleVectorPulse = vectorMag > vectorThreshold && (t - lastVectorSpike) <= axisWindow && (t - lastVectorSpike) >= 0.03
+
+        if vectorMag > vectorThreshold && (t - lastVectorSpike) > axisWindow {
+            lastVectorSpike = t
+        }
+
+        if activeAxes >= 2 || doubleVectorPulse {
             lastTrigger = now
             axisSpikeTimes = [0, 0, 0]
+            lastVectorSpike = 0
             onShake?()
         }
     }

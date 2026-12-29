@@ -1,7 +1,7 @@
 # PRD 02 — Design System & Theme Token Contract
 
 - **Goal:** Decouple app logic from visual styling so **any material skin** can be dropped in cleanly (v1.0 ships with our signature default; v1.1 unlocks 4 collectible material skins).
-- **Status:** **Locked** — **v1.0 Default:** Dual backdrops (**Warm Paper** + **Starry Night**) with **5 included material skins** (`Obsidian Liquid` default, `Vintage Bakelite`, `Honey Amber`, `Sea-Glass Jade`, `Oxblood & Ivory`), paired separately for Day and Night.
+- **Status:** **Locked** — **v1.0 Default:** Dual backdrops (**Warm Paper** + **Starry Night**) with **6 included material skins** (`Obsidian` Day default, `Pearl` Night default, `Bakelite`, `Amber`, `Jade`, `Oxblood`), paired separately for Day and Night.
 
 ---
 
@@ -42,12 +42,13 @@ An optional ambient weather/season layer (`AmbientEffect`: `none`, `snow`, `fall
   - **Day (`Warm Paper`):** Sunlit warm off-white paper backdrop (`#FFFFFF → #F6F5F1 → #EBE8DF`), **temperature-matched espresso-charcoal** `SHAKE OR TAP` button (`#27221D → #15120F` with warm champagne sheen), warm stone toggle (`#E6E2D8`), and warm parchment top-bar glass chips.
   - **Night (`Starry Night`):** Deep starry sky (`#172038 → #060913`) with twinkling stars (soft radial mask behind the `Ask anything...` / `Feeling Lucky` text band), moonlit outer rim on the ball, and frosted **Indigo Glass** controls (`Weighted Shimmer` primary button + subtle Indigo Glass `Classic | Feeling Lucky` toggle).
 - **Fixed Prompt Slot:** Both `Classic` (`Ask anything...`) and `Feeling Lucky` share a fixed **`112pt`** vertical slot so toggling modes never shifts the sphere.
-- **v1.0 Included Material Skins (5 Selectable in Settings):**
-  1. `Obsidian Liquid` (Default — heavy billiard gloss + deep indigo fluid porthole)
-  2. `Vintage Bakelite` (espresso resin + warm cream dial)
-  3. `Honey Amber` (translucent tortoise resin + smoked glass)
-  4. `Sea-Glass Jade` (deep emerald + mint fluid porthole)
-  5. `Oxblood & Ivory` (deep burgundy lacquer + ivory ring)
+- **v1.0 Included Material Skins (6 Selectable in Settings):**
+  1. `Obsidian` (Day Default — heavy billiard gloss + deep indigo fluid porthole)
+  2. `Bakelite` (warm espresso resin)
+  3. `Amber` (translucent bronze-amber resin)
+  4. `Jade` (deep emerald + mint rim)
+  5. `Oxblood` (deep burgundy lacquer)
+  6. `Pearl` (Night Default — luminous ivory-white 3D sphere matching Dark App Icon)
 - **v1.1 Unlockable Expansion Skins (`$4.99` Pro / 24h Rewarded Trial):** Additional Era / Retro skin packs (with live 1-roll preview before purchase/ad).
 
 ## 4. Hard Visual Guardrails

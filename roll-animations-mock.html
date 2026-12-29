@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Roll Animations — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d0f14;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1320px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #94a3b8; margin-top: 6px; max-width: 720px; line-height: 1.45; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .ctrl-btn.active {
+    background: rgba(147, 197, 253, 0.22);
+    border-color: rgba(147, 197, 253, 0.55);
+    color: #fff;
+  }
+
+  .grid {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 28px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 310px;
+    width: 100%;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+  }
+  .col-note {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  .phone {
+    width: 300px;
+    height: 540px;
+    border-radius: 42px;
+    background: radial-gradient(circle at 50% 44%, #ffffff 0%, #f5f2ea 55%, #e6dfd1 100%);
+    color: #221d18;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1.5px rgba(255,255,255,0.16);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  .ambient-wash {
+    position: absolute;
+    inset: -30px;
+    background: radial-gradient(circle at 50% 48%, rgba(44, 72, 117, 0.20) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .top-bar {
+    padding: 26px 20px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .brand { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #27221d; }
+  .badge {
+    font-size: 10px;
+    font-weight: 750;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.68);
+    border: 1px solid rgba(255,255,255,0.85);
+    color: #1e293b;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  .ball-wrap {
+    width: 236px;
+    height: 236px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    will-change: transform;
+  }
+    /* Sheen layer that moves opposite to tilt (-5px) */
+  .sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 24%, transparent 45%);
+    pointer-events: none;
+    transition: transform 0.08s ease-out;
+  }
+  .shell {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 26%, #2c4875 0%, #162848 48%, #091326 88%, #070f1f 100%);
+    box-shadow:
+      inset 0 8px 18px rgba(191, 219, 254, 0.28),
+      inset 0 -20px 32px rgba(4, 9, 20, 0.72),
+      0 20px 40px rgba(15, 28, 54, 0.28);
+    will-change: transform;
+  }
+  /* Specular dot so you can clearly see the outer shell spinning */
+  .shell::after {
+    content: "";
+    position: absolute;
+    width: 26px;
+    height: 16px;
+    border-radius: 50%;
+    top: 26px;
+    left: 44px;
+    background: rgba(255, 255, 255, 0.42);
+    filter: blur(3px);
+    transform: rotate(-28deg);
+  }
+
+  .fluid-layer {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 28% 32%, rgba(147, 197, 253, 0.28) 0%, transparent 52%),
+      radial-gradient(circle at 72% 68%, rgba(56, 189, 248, 0.22) 0%, transparent 52%);
+    pointer-events: none;
+    transition: transform 0.08s ease-out;
+  }
+  .porthole {
+    position: relative;
+    width: 158px;
+    height: 158px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #1b4694 0%, #0b1c40 58%, #030712 100%);
+    border: 1.5px solid rgba(224, 242, 254, 0.24);
+    box-shadow: inset 0 14px 28px rgba(0,0,0,0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 14px;
+    text-align: center;
+    z-index: 2;
+  }
+  .pol {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #6ee7b7;
+    transition: opacity 0.15s ease;
+  }
+  .verdict {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #eef4ff;
+    text-shadow: 0 0 14px rgba(147,197,253,0.55);
+    transition: opacity 0.15s ease, filter 0.15s ease, transform 0.2s ease;
+  }
+  .ball-wrap.blurring .pol,
+  .ball-wrap.blurring .verdict {
+    opacity: 0.25;
+    filter: blur(4px);
+    transform: scale(0.86);
+  }
+
+  .ground-shadow {
+    width: 196px;
+    height: 32px;
+    border-radius: 50%;
+    margin-top: -10px;
+    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, transparent 72%);
+  }
+
+  .dock {
+    padding: 10px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+  .cta {
+    width: 100%;
+    height: 48px;
+    border-radius: 99px;
+    border: 1px solid rgba(191, 219, 254, 0.42);
+    background: linear-gradient(180deg, rgba(44, 72, 117, 0.88) 0%, rgba(22, 40, 72, 0.94) 55%, rgba(9, 19, 38, 0.98) 100%);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.4), 0 10px 22px rgba(9,19,38,0.26);
+  }
+  .cta:active { transform: translateY(2.5px) scale(0.955); }
+
+  /* 1. Pendulum Slosh (0.52s) */
+  @keyframes pendulumSlosh {
+    0%   { transform: rotate(0deg) translateY(0px) scale(1); }
+    22%  { transform: rotate(9deg) translateY(-9px) scale(1.02); }
+    50%  { transform: rotate(-5.8deg) translateY(4px) scale(0.99); }
+    78%  { transform: rotate(2.5deg) translateY(-2px) scale(1.0); }
+    100% { transform: rotate(0deg) translateY(0px) scale(1); }
+  }
+  .anim-pendulum { animation: pendulumSlosh 0.52s cubic-bezier(0.25, 0.8, 0.35, 1); }
+
+  /* 2. Deep Submerge (0.58s) */
+  @keyframes deepSubmerge {
+    0%   { transform: rotate(0deg) translateY(0px) scale(1); }
+    26%  { transform: rotate(-3.5deg) translateY(16px) scale(0.90); }
+    56%  { transform: rotate(1.8deg) translateY(-6px) scale(1.04); }
+    80%  { transform: rotate(0deg) translateY(2px) scale(0.99); }
+    100% { transform: rotate(0deg) translateY(0px) scale(1); }
+  }
+  .anim-submerge { animation: deepSubmerge 0.58s cubic-bezier(0.22, 0.85, 0.35, 1); }
+
+  /* 3. Mechanical Detent (0.39s) */
+  @keyframes mechanicalDetent {
+    0%   { transform: rotate(0deg) translateY(0px) scale(1); }
+    24%  { transform: rotate(12deg) translateY(4px) scale(0.95); }
+    52%  { transform: rotate(4.2deg) translateY(-3px) scale(1.02); }
+    76%  { transform: rotate(7.1deg) translateY(1px) scale(0.98); }
+    100% { transform: rotate(0deg) translateY(0px) scale(1); }
+  }
+  .anim-detent { animation: mechanicalDetent 0.39s cubic-bezier(0.2, 0.9, 0.3, 1); }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>The 3 Randomized Roll Animations (+ Shell Spin)</h1>
+      <p>Yes—normal rolls already pick one of these 3 styles at random (<code>RollAnimationStyle.allCases.randomElement()</code>) and also randomize between a subtle <code>60°–100°</code> shell twist and a <code>360°–480°</code> roulette whip. Only rolls #3 and #5 in a series force <strong>Pendulum Slosh</strong>.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn active" id="spin-twist" onclick="setSpin('twist', this)">Shell: 60–100° Twist</button>
+      <button class="ctrl-btn active" id="tilt-toggle" onclick="toggleTilt(this)">Tilt Parallax: ON</button>
+      <button class="ctrl-btn" onclick="triggerAll()">▶ Play All 4</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 1. Pendulum Slosh -->
+    <div class="col">
+      <div class="col-title">1 · Pendulum Slosh (0.52s)</div>
+      <div class="phone">
+        <div class="ambient-wash"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="badge">0.52s</div>
+        </div>
+        <div class="stage">
+          <div class="ball-wrap" data-style="pendulum" onclick="playRoll(this)">
+            <div class="shell"></div>
+            <div class="sheen"></div>
+            <div class="porthole">
+              <div class="fluid-layer"></div>
+              <div class="verdict">HARD YES.</div>
+            </div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <button class="cta" onclick="playFromBtn(this)">TEST PENDULUM</button>
+        </div>
+      </div>
+      <div class="col-note">Swings +9° / -9pt lift, rebounds -65% across center, then damps to rest. (Also used for #3 & #5.)</div>
+    </div>
+
+    <!-- 2. Deep Submerge -->
+    <div class="col">
+      <div class="col-title">2 · Deep Submerge (0.58s)</div>
+      <div class="phone">
+        <div class="ambient-wash"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="badge">0.58s</div>
+        </div>
+        <div class="stage">
+          <div class="ball-wrap" data-style="submerge" onclick="playRoll(this)">
+            <div class="shell"></div>
+            <div class="sheen"></div>
+            <div class="porthole">
+              <div class="fluid-layer"></div>
+              <div class="verdict">100% YES.</div>
+            </div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <button class="cta" onclick="playFromBtn(this)">TEST SUBMERGE</button>
+        </div>
+      </div>
+      <div class="col-note">Sinks +16pt & shrinks to 0.90x like pressing into water, then pops up to 1.04x on reveal.</div>
+    </div>
+
+    <!-- 3. Mechanical Detent -->
+    <div class="col">
+      <div class="col-title">3 · Mechanical Detent (0.39s)</div>
+      <div class="phone">
+        <div class="ambient-wash"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="badge">0.39s</div>
+        </div>
+        <div class="stage">
+          <div class="ball-wrap" data-style="detent" onclick="playRoll(this)">
+            <div class="shell"></div>
+            <div class="sheen"></div>
+            <div class="porthole">
+              <div class="fluid-layer"></div>
+              <div class="verdict">HARD NO.</div>
+            </div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <button class="cta" onclick="playFromBtn(this)">TEST DETENT</button>
+        </div>
+      </div>
+      <div class="col-note">Fastest, snappiest click (+12° → double-kick → lock). Feels like a heavy mechanical dial.</div>
+    </div>
+
+    <!-- 4. Randomized -->
+    <div class="col">
+      <div class="col-title">4 · Live Randomizer</div>
+      <div class="phone">
+        <div class="ambient-wash"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="badge" id="rand-badge">RANDOM</div>
+        </div>
+        <div class="stage">
+          <div class="ball-wrap" data-style="random" onclick="playRoll(this)">
+            <div class="shell"></div>
+            <div class="sheen"></div>
+            <div class="porthole">
+              <div class="fluid-layer"></div>
+              <div class="verdict">GO FOR IT.</div>
+            </div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <button class="cta" onclick="playFromBtn(this)">SHAKE OR TAP</button>
+        </div>
+      </div>
+      <div class="col-note">Picks one of the 3 styles + randomizes shell spin direction & whip each tap.</div>
+    </div>
+  </div>
+
+  <script>
+    let spinMode = "twist";
+    let tiltEnabled = true;
+    const shellAngles = new WeakMap();
+
+    function toggleTilt(btn) {
+      tiltEnabled = !tiltEnabled;
+      btn.classList.toggle("active", tiltEnabled);
+      btn.textContent = `Tilt Parallax: ${tiltEnabled ? "ON" : "OFF"}`;
+      if (!tiltEnabled) {
+        document.querySelectorAll(".sheen, .fluid-layer, .verdict, .pol").forEach(el => {
+          el.style.transform = "";
+        });
+      }
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      if (!tiltEnabled) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      document.querySelectorAll(".ball-wrap").forEach(wrap => {
+        const sheen = wrap.querySelector(".sheen");
+        const fluid = wrap.querySelector(".fluid-layer");
+        const verdict = wrap.querySelector(".verdict");
+        const pol = wrap.querySelector(".pol");
+        if (sheen) sheen.style.transform = `translate(${-nx * 7}px, ${-ny * 7}px)`;
+        if (fluid) fluid.style.transform = `translate(${nx * 6}px, ${ny * 6}px)`;
+        if (verdict && !wrap.classList.contains("blurring")) {
+          verdict.style.transform = `translate(${nx * 3.5}px, ${ny * 3.5}px)`;
+        }
+        if (pol && !wrap.classList.contains("blurring")) {
+          pol.style.transform = `translate(${nx * 3.5}px, ${ny * 3.5}px)`;
+        }
+      });
+    });
+
+    const verdicts = [
+      { pol: "YES", text: "HARD YES.", color: "#6ee7b7" },
+      { pol: "YES", text: "100% YES.", color: "#6ee7b7" },
+      { pol: "NO",  text: "HARD NO.",  color: "#fbbf24" },
+      { pol: "NO",  text: "SKIP IT.",  color: "#fbbf24" },
+      { pol: "MAYBE", text: "MAYBE.",  color: "#cbd5e1" }
+    ];
+
+    const styleMap = {
+      pendulum: { cls: "anim-pendulum", ms: 520, label: "PENDULUM" },
+      submerge: { cls: "anim-submerge", ms: 580, label: "SUBMERGE" },
+      detent:   { cls: "anim-detent",   ms: 390, label: "DETENT" }
+    };
+
+    function setSpin(mode, btn) {
+      spinMode = mode;
+      document.querySelectorAll(".controls .ctrl-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function playRoll(wrap) {
+      let key = wrap.dataset.style;
+      if (key === "random") {
+        const keys = ["pendulum", "submerge", "detent"];
+        key = keys[Math.floor(Math.random() * keys.length)];
+        document.getElementById("rand-badge").textContent = styleMap[key].label;
+      }
+      const cfg = styleMap[key];
+
+      wrap.classList.remove("anim-pendulum", "anim-submerge", "anim-detent", "blurring");
+      void wrap.offsetWidth;
+      wrap.classList.add(cfg.cls, "blurring");
+
+      // Spin outer shell
+      const shell = wrap.querySelector(".shell");
+      const prev = shellAngles.get(shell) || 0;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const useWhip = spinMode === "whip" || (spinMode === "random" && Math.random() < 0.5);
+      const delta = useWhip ? (360 + Math.random() * 120) : (60 + Math.random() * 40);
+      const nextAngle = prev + dir * delta;
+      shellAngles.set(shell, nextAngle);
+      shell.style.transition = useWhip
+        ? "transform 0.95s cubic-bezier(0.22, 1.18, 0.36, 1)"
+        : `transform ${Math.round(cfg.ms * 0.88)}ms cubic-bezier(0.22, 0.85, 0.35, 1)`;
+      shell.style.transform = `rotate(${nextAngle}deg)`;
+
+      setTimeout(() => {
+        const v = verdicts[Math.floor(Math.random() * verdicts.length)];
+        const verEl = wrap.querySelector(".verdict");
+        verEl.textContent = v.text;
+        wrap.classList.remove("blurring");
+      }, Math.round(cfg.ms * 0.78));
+    }
+
+    function playFromBtn(btn) {
+      playRoll(btn.closest(".phone").querySelector(".ball-wrap"));
+    }
+
+    function triggerAll() {
+      document.querySelectorAll(".ball-wrap").forEach(playRoll);
+    }
+  </script>
+</body>
+</html>

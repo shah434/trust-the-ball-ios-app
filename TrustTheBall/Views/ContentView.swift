@@ -1,42 +1,36 @@
 import SwiftUI
 
 struct ContentView: View {
-    @AppStorage("themeMode") private var themeModeRaw: String = ThemeMode.auto.rawValue
-    @AppStorage("dayBallSkin") private var daySkinRaw: String = BallSkin.obsidian.rawValue
-    @AppStorage("nightBallSkin") private var nightSkinRaw: String = BallSkin.obsidian.rawValue
-    @AppStorage("seasonLayer") private var seasonRaw: String = SeasonLayer.snow.rawValue
+    @AppStorage("themeMode") private var themeMode: ThemeMode = .system
+    @AppStorage("dayBallSkin") private var daySkin: BallSkin = .obsidian
+    @AppStorage("nightBallSkin") private var nightSkin: BallSkin = .pearl
+    @AppStorage("seasonLayer") private var season: SeasonLayer = .snow
     @AppStorage("shakeEnabled") private var shakeEnabled: Bool = true
     @AppStorage("hapticsEnabled") private var hapticsEnabled: Bool = true
     @AppStorage("totalRulings") private var totalRulings: Int = 0
     @AppStorage("yesRulings") private var yesRulings: Int = 0
     @AppStorage("hasOpenedBefore") private var hasOpenedBefore: Bool = false
 
+    @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
-    @StateObject private var store = GutCheckStore()
+    @State private var store = TrustTheBallStore()
 
     @FocusState private var isAskFocused: Bool
     @State private var showGhostCaret: Bool = true
     @State private var caretOpacity: Double = 0.0
     @State private var isSettingsOpen: Bool = false
     @State private var shareImageItem: ShareImagePayload? = nil
+    @State private var ambientPulse: Bool = false
 
     private struct ShareImagePayload: Identifiable {
         let id = UUID()
         let image: UIImage
     }
 
-    private var themeMode: ThemeMode {
-        get { ThemeMode(rawValue: themeModeRaw) ?? .auto }
-        nonmutating set { themeModeRaw = newValue.rawValue }
-    }
-
-    private var isNight: Bool { themeMode.resolvedIsNight() }
-    private var daySkin: BallSkin { BallSkin(rawValue: daySkinRaw) ?? .obsidian }
-    private var nightSkin: BallSkin { BallSkin(rawValue: nightSkinRaw) ?? .obsidian }
+    private var isNight: Bool { themeMode.resolvedIsNight(systemIsDark: systemColorScheme == .dark) }
     private var activeSkin: BallSkin { isNight ? nightSkin : daySkin }
-    private var season: SeasonLayer { SeasonLayer(rawValue: seasonRaw) ?? .snow }
 
     var body: some View {
         GeometryReader { geo in
@@ -45,6 +39,7 @@ struct ContentView: View {
 
             ZStack {
                 backdropView.ignoresSafeArea()
+                ambientLightLayer(isUnfoldedDuo: isUnfoldedDuo, width: geo.size.width).ignoresSafeArea()
                 StarsBackdropView(isNight: isNight).ignoresSafeArea()
                 ParticlesCanvasView(
                     season: season,
@@ -53,6 +48,15 @@ struct ContentView: View {
                     gustTrigger: store.gustTrigger
                 )
                 .ignoresSafeArea()
+
+                if isAskFocused {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            isAskFocused = false
+                        }
+                }
 
                 if isUnfoldedDuo {
                     unfoldedDuoLayout(geo: geo)
@@ -63,13 +67,13 @@ struct ContentView: View {
                 }
             }
         }
-        .preferredColorScheme(isNight ? .dark : .light)
+        .preferredColorScheme(themeMode == .system ? nil : (isNight ? .dark : .light))
         .sheet(isPresented: $isSettingsOpen) {
             SettingsSheetView(
-                themeMode: Binding(get: { themeMode }, set: { themeModeRaw = $0.rawValue }),
-                daySkin: Binding(get: { daySkin }, set: { daySkinRaw = $0.rawValue }),
-                nightSkin: Binding(get: { nightSkin }, set: { nightSkinRaw = $0.rawValue }),
-                season: Binding(get: { season }, set: { seasonRaw = $0.rawValue }),
+                themeMode: $themeMode,
+                daySkin: $daySkin,
+                nightSkin: $nightSkin,
+                season: $season,
                 shakeEnabled: $shakeEnabled,
                 hapticsEnabled: $hapticsEnabled,
                 isNight: isNight,
@@ -85,13 +89,22 @@ struct ContentView: View {
         }
         .onAppear {
             var opened = hasOpenedBefore
+            store.reduceMotion = systemReduceMotion
             store.start(hasOpenedBefore: &opened, shakeEnabled: shakeEnabled, hapticsEnabled: hapticsEnabled)
             hasOpenedBefore = opened
-            runCaretFadeCue()
+            if !systemReduceMotion {
+                withAnimation(.easeInOut(duration: 4.5).repeatForever(autoreverses: true)) {
+                    ambientPulse = true
+                }
+            }
+        }
+        .task {
+            await runCaretFadeCue()
         }
         .onDisappear {
             store.stop()
         }
+        .onChange(of: systemReduceMotion) { _, val in store.reduceMotion = val }
         .onChange(of: shakeEnabled) { _, val in store.shakeDetector.isEnabled = val }
         .onChange(of: hapticsEnabled) { _, val in store.haptics.isEnabled = val }
         .onChange(of: isAskFocused) { _, _ in store.updateSuppression(focused: isAskFocused, settingsOpen: isSettingsOpen) }
@@ -120,18 +133,21 @@ struct ContentView: View {
             .padding(.horizontal, 22)
             .padding(.top, 8)
 
+            Spacer(minLength: 16)
+
             promptSlot(centered: true)
-                .frame(height: 112)
+                .frame(minHeight: 68)
                 .padding(.horizontal, 26)
 
-            Spacer(minLength: 4)
+            Spacer(minLength: 6)
+                .frame(maxHeight: 18)
 
             heroBall
                 .scaleEffect(isAskFocused ? 0.78 : 1.0)
                 .offset(y: isAskFocused ? -18 : 0)
                 .animation(.spring(response: 0.34, dampingFraction: 0.80), value: isAskFocused)
 
-            Spacer(minLength: 10)
+            Spacer(minLength: 14)
 
             VStack(spacing: 12) {
                 escalationRow
@@ -195,9 +211,9 @@ struct ContentView: View {
                 .scaleEffect(0.88)
             Spacer()
             Text("TAP OR SHAKE")
-                .font(.system(size: 10.5, weight: .bold))
+                .font(.system(size: 11, weight: .bold))
                 .tracking(1.6)
-                .foregroundColor(isNight ? Color(hex: 0xBFDBFE).opacity(0.46) : Color(hex: 0x27221D).opacity(0.42))
+                .foregroundStyle(isNight ? Color(hex: 0xBFDBFE).opacity(0.46) : Color(hex: 0x27221D).opacity(0.42))
                 .padding(.bottom, max(geo.safeAreaInsets.bottom, 14))
         }
     }
@@ -205,9 +221,9 @@ struct ContentView: View {
     // MARK: - Shared Components
     private var wordmark: some View {
         Text("TRUST THE BALL")
-            .font(BrandFont.wordmark(size: 14.5))
-            .tracking(2.2)
-            .foregroundColor(isNight ? Color(hex: 0xF4F4F6) : Color(hex: 0x27221D))
+            .font(BrandFont.wordmark(size: 18))
+            .tracking(2.4)
+            .foregroundStyle(isNight ? Color(hex: 0xF4F4F6) : Color(hex: 0x27221D))
     }
 
     private var heroBall: some View {
@@ -224,6 +240,20 @@ struct ContentView: View {
             fluidAngle: store.fluidAngle,
             fluidOffsetX: store.fluidOffsetX,
             fluidEnergy: store.fluidEnergy,
+            isTiedFinal: store.isTiedFinal,
+            tilt: store.tilt,
+            rollWobbleAngle: store.rollWobbleAngle,
+            rollWobbleY: store.rollWobbleY,
+            rollScale: store.rollScale,
+            shellSpinAngle: store.shellSpinAngle,
+            reduceMotion: systemReduceMotion,
+            onChargeTick: { progress in
+                store.haptics.playChargeTick(progress: progress)
+            },
+            onChargedTap: { power in
+                isAskFocused = false
+                performRoll(chargePower: power)
+            },
             onTap: {
                 isAskFocused = false
                 performRoll()
@@ -236,27 +266,30 @@ struct ContentView: View {
             Button {
                 openShare()
             } label: {
-                HStack(spacing: store.doneSeries ? 0 : 5) {
+                HStack(spacing: 5) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.system(size: 12, weight: .bold))
-                    if !store.doneSeries {
-                        Text("Share")
-                            .font(.system(size: 11, weight: .bold))
+                    Text("Share")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x18181B))
+                .frame(width: 74, height: 30)
+                .background {
+                    ZStack {
+                        Capsule().fill(.ultraThinMaterial)
+                        Capsule().fill(topChipFill)
                     }
                 }
-                .foregroundColor(shareForeground)
-                .frame(width: store.doneSeries ? 32 : 74, height: 30)
-                .background(shareBackground)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(shareBorder, lineWidth: 1))
-                .shadow(color: (store.doneSeries && isNight) ? Color(hex: 0x60A5FA).opacity(0.45) : .clear, radius: 12)
-                .animation(.spring(response: 0.55, dampingFraction: 0.78), value: store.doneSeries)
+                .overlay(Capsule().stroke(topChipBorder, lineWidth: 1))
+                .shadow(color: .black.opacity(isNight ? 0.28 : 0.06), radius: 8, y: 3)
             }
-            .frame(width: store.doneSeries ? 44 : 78, height: 44)
+            .frame(width: 78, height: 44)
             .contentShape(Rectangle())
             .opacity(store.canShare ? 1 : 0)
             .allowsHitTesting(store.canShare)
-            .accessibilityLabel("Share ruling")
+            .accessibilityLabel("Share outcome")
+            .dynamicTypeSize(...DynamicTypeSize.large)
 
             Button {
                 isAskFocused = false
@@ -265,11 +298,17 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundColor(isNight ? Color(hex: 0xF8FAFC).opacity(0.88) : Color(hex: 0x27221D).opacity(0.76))
+                    .foregroundStyle(isNight ? Color(hex: 0xF8FAFC).opacity(0.88) : Color(hex: 0x27221D).opacity(0.76))
                     .frame(width: 30, height: 30)
-                    .background(topChipFill)
+                    .background {
+                        ZStack {
+                            Circle().fill(.ultraThinMaterial)
+                            Circle().fill(topChipFill)
+                        }
+                    }
                     .clipShape(Circle())
                     .overlay(Circle().stroke(topChipBorder, lineWidth: 1))
+                    .shadow(color: .black.opacity(isNight ? 0.28 : 0.06), radius: 8, y: 3)
             }
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
@@ -284,12 +323,12 @@ struct ContentView: View {
                     if store.customQuestion.isEmpty && !isAskFocused {
                         HStack(spacing: 3) {
                             Text("Ask anything...")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundColor(isNight ? Color(hex: 0xE2E8F0).opacity(0.50) : Color(hex: 0x27221D).opacity(0.50))
+                                .font(.custom("AvenirNext-DemiBold", size: 22, relativeTo: .title2))
+                                .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.38) : Color(hex: 0x27221D).opacity(0.34))
                             if showGhostCaret {
                                 RoundedRectangle(cornerRadius: 1)
-                                    .fill(isNight ? Color(hex: 0x93C5FD).opacity(0.85) : Color(hex: 0x27221D).opacity(0.62))
-                                    .frame(width: 1.75, height: 19)
+                                    .fill(isNight ? Color(hex: 0x93C5FD).opacity(0.75) : Color(hex: 0x27221D).opacity(0.45))
+                                    .frame(width: 1.75, height: 22)
                                     .opacity(caretOpacity)
                             }
                         }
@@ -297,26 +336,50 @@ struct ContentView: View {
                     }
 
                     TextField("", text: $store.customQuestion, axis: .vertical)
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.custom("AvenirNext-Bold", size: 22, relativeTo: .title2))
                         .multilineTextAlignment(centered ? .center : .leading)
                         .lineLimit(1...2)
-                        .foregroundColor(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x141416))
+                        .foregroundStyle(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x141416))
                         .tint(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x27221D))
                         .focused($isAskFocused)
                         .submitLabel(.go)
+                        .accessibilityLabel("Ask anything")
+                        .accessibilityHint("Enter a yes or no question, then press Go")
                         .onChange(of: store.customQuestion) { _, newValue in
-                            if newValue.count > 80 {
-                                store.customQuestion = String(newValue.prefix(80))
+                            let hasNewline = newValue.contains("\n") || newValue.contains("\r")
+                            var cleaned = newValue
+                                .replacingOccurrences(of: "\r\n", with: " ")
+                                .replacingOccurrences(of: "\n", with: "")
+                                .replacingOccurrences(of: "\r", with: "")
+                            if cleaned.count > 60 {
+                                cleaned = String(cleaned.prefix(60))
+                            }
+                            if cleaned != newValue {
+                                store.customQuestion = cleaned
+                            }
+                            if hasNewline {
+                                isAskFocused = false
+                                if !cleaned.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                    performRoll()
+                                }
                             }
                         }
                         .onSubmit {
                             isAskFocused = false
                             performRoll()
                         }
+                        .toolbar {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                Button("Done") {
+                                    isAskFocused = false
+                                }
+                            }
+                        }
                 }
             } else {
-                VStack(alignment: centered ? .center : .leading, spacing: 7) {
-                    HStack(spacing: 5) {
+                VStack(alignment: centered ? .center : .leading, spacing: 4) {
+                    HStack(spacing: 8) {
                         Menu {
                             Button {
                                 store.categoryFilter = nil
@@ -333,37 +396,48 @@ struct ContentView: View {
                                 }
                             }
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: 5) {
                                 Text(store.currentPrompt?.category.label ?? "NIGHT OUT")
                                 Image(systemName: "chevron.down")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(.caption.weight(.bold))
                             }
-                            .font(.system(size: 13, weight: .heavy))
-                            .tracking(1.3)
-                            .foregroundColor(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x52525B))
+                            .font(.subheadline.weight(.heavy))
+                            .tracking(1.4)
+                            .foregroundStyle(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x52525B))
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 10)
+                            .contentShape(Rectangle())
                         }
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
-                        Text("·").opacity(0.35)
+                        Text("·")
+                            .opacity(0.35)
+                            .accessibilityHidden(true)
 
                         Button {
                             store.advancePrompt(userSkipped: true)
                         } label: {
                             Image(systemName: "arrow.clockwise")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x52525B))
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x52525B))
+                                .frame(width: 36, height: 36)
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Next question")
                     }
 
-                    Text(store.currentPrompt?.question ?? "Should we go to the next spot?")
-                        .font(.system(size: 19, weight: .bold))
-                        .multilineTextAlignment(centered ? .center : .leading)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.82)
-                        .foregroundColor(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x141416))
-                        .onTapGesture {
-                            store.advancePrompt(userSkipped: true)
-                        }
+                    Button {
+                        store.advancePrompt(userSkipped: true)
+                    } label: {
+                        Text(store.currentPrompt?.question ?? "Should we go to the next spot?")
+                            .font(.custom("AvenirNext-Bold", size: 22, relativeTo: .title2))
+                            .multilineTextAlignment(centered ? .center : .leading)
+                            .lineLimit(3)
+                            .minimumScaleFactor(0.75)
+                            .foregroundStyle(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x141416))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Double tap for next question")
                 }
             }
         }
@@ -377,11 +451,6 @@ struct ContentView: View {
                     store.haptics.playSelection()
                 }
                 .buttonStyle(QuietActionStyle(isNight: isNight))
-            } else if store.doneSeries {
-                Button("SEND RULING ↑") {
-                    openShare()
-                }
-                .buttonStyle(QuietActionStyle(isNight: isNight))
             } else if store.rolls.count == 3 && store.seriesTarget == 3 {
                 let ys = store.rolls.filter { $0.polarity == .yes }.count
                 let nearMiss = (ys == 2 || ys == 1)
@@ -390,30 +459,75 @@ struct ContentView: View {
                     store.haptics.playSelection()
                 }
                 .buttonStyle(QuietActionStyle(isNight: isNight))
+            } else if store.doneSeries {
+                Button("SEND OUTCOME ↑") {
+                    openShare()
+                }
+                .buttonStyle(QuietActionStyle(isNight: isNight))
             } else {
-                Color.clear.frame(height: 24)
+                Color.clear.frame(height: 30)
             }
         }
-        .frame(height: 24)
+        .frame(height: 30)
     }
 
     private var primaryRollButton: some View {
-        Button {
+        let palette = SkinPalette.palette(for: activeSkin)
+        let isPearl = activeSkin == .pearl
+        let labelColor: Color = isPearl ? Color(hex: 0x18181B) : .white
+
+        return Button {
             isAskFocused = false
             performRoll()
         } label: {
             Text(primaryButtonTitle)
-                .font(.system(size: 14, weight: .bold))
-                .tracking(0.6)
-                .foregroundColor(.white)
+                .font(.headline.weight(.heavy))
+                .tracking(1.0)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .foregroundStyle(labelColor)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(primaryButtonBackground)
+                .frame(height: 56)
+                .background {
+                    ZStack {
+                        Capsule()
+                            .fill(.ultraThinMaterial)
+                        Capsule()
+                            .fill(primaryButtonBackground)
+                        // Top glass specular sheen + bottom inner rim depth
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        .white.opacity(isPearl ? 0.48 : (isNight ? 0.22 : 0.28)),
+                                        .clear,
+                                        .black.opacity(isPearl ? 0.08 : 0.22)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                    }
+                }
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(isNight ? Color(hex: 0x93C5FD).opacity(0.34) : .clear, lineWidth: 1))
-                .shadow(color: .black.opacity(isNight ? 0.42 : 0.22), radius: 14, y: 6)
+                .overlay(
+                    Capsule().stroke(
+                        LinearGradient(
+                            colors: isPearl
+                                ? [Color(hex: 0x94A3B8).opacity(0.45), Color(hex: 0x9E988E).opacity(0.35)]
+                                : [palette.trimColor.opacity(0.36), palette.trimColor.opacity(0.14)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1.25
+                    )
+                )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(
+            TactileGlassButtonStyle(
+                shadowColor: isNight ? .black.opacity(0.45) : palette.deep.opacity(0.28),
+                onPressDown: { store.haptics.playPress() }
+            )
+        )
     }
 
     private var modeTogglePill: some View {
@@ -425,10 +539,11 @@ struct ContentView: View {
                     store.switchMode(to: item)
                 } label: {
                     Text(item.title)
-                        .font(.system(size: 11.5, weight: .bold))
-                        .foregroundColor(modeTextColor(active: active))
+                        .font(.subheadline.weight(.bold))
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .foregroundStyle(modeTextColor(active: active))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 9.5)
                         .background {
                             if active {
                                 Capsule()
@@ -441,7 +556,12 @@ struct ContentView: View {
             }
         }
         .padding(3)
-        .background(modeTrackFill)
+        .background {
+            ZStack {
+                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(modeTrackFill)
+            }
+        }
         .clipShape(Capsule())
         .overlay(Capsule().stroke(modeTrackBorder, lineWidth: 1))
     }
@@ -453,8 +573,8 @@ struct ContentView: View {
     }
 
     // MARK: - Actions
-    private func performRoll() {
-        store.triggerRoll(reduceMotion: systemReduceMotion) { drawn in
+    private func performRoll(chargePower: Double = 0) {
+        store.triggerRoll(reduceMotion: systemReduceMotion, chargePower: chargePower) { drawn in
             totalRulings += 1
             if drawn.polarity == .yes { yesRulings += 1 }
         }
@@ -483,78 +603,111 @@ struct ContentView: View {
         }
     }
 
-    private func runCaretFadeCue() {
-        Task { @MainActor in
-            for _ in 0..<3 {
-                withAnimation(.easeInOut(duration: 0.45)) { caretOpacity = 1.0 }
-                try? await Task.sleep(nanoseconds: 900_000_000)
-                withAnimation(.easeInOut(duration: 0.45)) { caretOpacity = 0.14 }
-                try? await Task.sleep(nanoseconds: 700_000_000)
-            }
-            withAnimation(.easeOut(duration: 1.2)) { caretOpacity = 0.0 }
-            try? await Task.sleep(nanoseconds: 1_250_000_000)
-            showGhostCaret = false
+    @MainActor
+    private func runCaretFadeCue() async {
+        guard showGhostCaret else { return }
+        for _ in 0..<3 {
+            withAnimation(.easeInOut(duration: 0.45)) { caretOpacity = 1.0 }
+            try? await Task.sleep(for: .milliseconds(900))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.45)) { caretOpacity = 0.14 }
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
         }
+        withAnimation(.easeOut(duration: 1.2)) { caretOpacity = 0.0 }
+        try? await Task.sleep(for: .milliseconds(1250))
+        guard !Task.isCancelled else { return }
+        showGhostCaret = false
     }
 
     // MARK: - Temperature-Matched Styles
     private var backdropView: some View {
         Group {
             if isNight {
-                RadialGradient(colors: [Color(hex: 0x172038), Color(hex: 0x0B1020), Color(hex: 0x060913)], center: UnitPoint(x: 0.5, y: 0.22), startRadius: 20, endRadius: 560)
+                RadialGradient(colors: [Color(hex: 0x1B294A), Color(hex: 0x0B1020), Color(hex: 0x060913)], center: UnitPoint(x: 0.5, y: 0.48), startRadius: 24, endRadius: 540)
             } else {
                 RadialGradient(colors: [.white, Color(hex: 0xF6F5F1), Color(hex: 0xEBE8DF)], center: UnitPoint(x: 0.5, y: 0.48), startRadius: 40, endRadius: 540)
             }
         }
     }
 
+    private func ambientLightLayer(isUnfoldedDuo: Bool, width: CGFloat) -> some View {
+        let ambient = SkinPalette.palette(for: activeSkin).ambientColor
+        let haloOffsetX: CGFloat = isUnfoldedDuo ? width * 0.25 : 0
+        return ZStack {
+            RadialGradient(
+                colors: [
+                    ambient.opacity((isNight ? 0.26 : 0.20) * 0.70),
+                    ambient.opacity((isNight ? 0.10 : 0.08) * 0.70),
+                    .clear
+                ],
+                center: UnitPoint(x: isUnfoldedDuo ? 0.75 : 0.5, y: 0.48),
+                startRadius: 24,
+                endRadius: 420
+            )
+
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [
+                            ambient.opacity((isNight ? 0.30 : 0.22) * 0.70),
+                            .clear
+                        ],
+                        center: .center,
+                        startRadius: 10,
+                        endRadius: 185
+                    )
+                )
+                .frame(width: 370, height: 370)
+                .blur(radius: 30)
+                .scaleEffect(ambientPulse ? 1.06 : 0.95)
+                .opacity(ambientPulse ? 0.92 : 0.68)
+                .offset(x: haloOffsetX, y: -8)
+        }
+        .allowsHitTesting(false)
+        .animation(.easeInOut(duration: 0.45), value: activeSkin)
+    }
+
     private var topChipFill: AnyShapeStyle {
         isNight
-            ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x2A3C66).opacity(0.55), Color(hex: 0x16213A).opacity(0.62)], startPoint: .top, endPoint: .bottom))
-            : AnyShapeStyle(Color(hex: 0xFFFDF9).opacity(0.86))
+            ? AnyShapeStyle(LinearGradient(colors: [Color.white.opacity(0.14), Color.white.opacity(0.05)], startPoint: .top, endPoint: .bottom))
+            : AnyShapeStyle(LinearGradient(colors: [Color.white.opacity(0.68), Color(hex: 0xFFFDF9).opacity(0.42)], startPoint: .top, endPoint: .bottom))
     }
 
     private var topChipBorder: Color {
-        isNight ? Color(hex: 0x93C5FD).opacity(0.22) : Color(hex: 0x27221D).opacity(0.10)
-    }
-
-    private var shareForeground: Color {
-        if store.doneSeries { return .white }
-        return isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x18181B)
-    }
-
-    private var shareBackground: AnyShapeStyle {
-        if store.doneSeries && isNight {
-            return AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x3B82F6).opacity(0.62), Color(hex: 0x1E3A8A).opacity(0.78)], startPoint: .top, endPoint: .bottom))
-        }
-        if store.doneSeries { return AnyShapeStyle(Color(hex: 0x27221D)) }
-        return topChipFill
-    }
-
-    private var shareBorder: Color {
-        if store.doneSeries && isNight { return Color(hex: 0xBAE6FD).opacity(0.72) }
-        if store.doneSeries { return .clear }
-        return topChipBorder
+        let trim = SkinPalette.palette(for: activeSkin).trimColor
+        return isNight ? trim.opacity(0.22) : trim.opacity(0.30)
     }
 
     private var primaryButtonBackground: LinearGradient {
-        isNight
-            ? LinearGradient(colors: [Color(hex: 0x2A3C66).opacity(0.82), Color(hex: 0x16213A).opacity(0.90)], startPoint: .top, endPoint: .bottom)
-            : LinearGradient(colors: [Color(hex: 0x27221D), Color(hex: 0x15120F)], startPoint: .top, endPoint: .bottom)
+        let p = SkinPalette.palette(for: activeSkin)
+        if activeSkin == .pearl {
+            return LinearGradient(
+                colors: [p.highlight.opacity(0.92), p.mid.opacity(0.88), p.deep.opacity(0.82)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        return LinearGradient(
+            colors: [p.highlight.opacity(0.84), p.mid.opacity(0.90), p.deep.opacity(0.94)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 
     private var modeTrackFill: Color {
-        isNight ? Color(hex: 0x0A0F1E).opacity(0.56) : Color(hex: 0xE6E2D8)
+        isNight ? Color.white.opacity(0.07) : Color.white.opacity(0.42)
     }
 
     private var modeTrackBorder: Color {
-        isNight ? Color(hex: 0x93C5FD).opacity(0.10) : Color(hex: 0x27221D).opacity(0.07)
+        let trim = SkinPalette.palette(for: activeSkin).trimColor
+        return isNight ? trim.opacity(0.18) : trim.opacity(0.26)
     }
 
     private var activeThumbFill: AnyShapeStyle {
         isNight
-            ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x2A3C66).opacity(0.62), Color(hex: 0x16213A).opacity(0.68)], startPoint: .top, endPoint: .bottom))
-            : AnyShapeStyle(Color(hex: 0xFFFDF9))
+            ? AnyShapeStyle(LinearGradient(colors: [Color.white.opacity(0.18), Color.white.opacity(0.08)], startPoint: .top, endPoint: .bottom))
+            : AnyShapeStyle(Color.white.opacity(0.88))
     }
 
     private func modeTextColor(active: Bool) -> Color {
@@ -565,13 +718,39 @@ struct ContentView: View {
     }
 }
 
+private struct TactileGlassButtonStyle: ButtonStyle {
+    let shadowColor: Color
+    let onPressDown: () -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .shadow(
+                color: shadowColor,
+                radius: configuration.isPressed ? 4 : 16,
+                y: configuration.isPressed ? 1.5 : 7
+            )
+            .scaleEffect(configuration.isPressed ? 0.955 : 1.0)
+            .offset(y: configuration.isPressed ? 3.0 : 0)
+            .brightness(configuration.isPressed ? -0.05 : 0)
+            .animation(.spring(response: 0.26, dampingFraction: 0.72), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed {
+                    onPressDown()
+                }
+            }
+    }
+}
+
 private struct QuietActionStyle: ButtonStyle {
     let isNight: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12.5, weight: .bold))
-            .tracking(0.8)
+            .font(.system(size: 15, weight: .bold))
+            .tracking(0.9)
             .foregroundColor(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x52525B))
+            .padding(.vertical, 4)
+            .padding(.horizontal, 10)
+            .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.65 : 1.0)
             .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
     }

@@ -59,7 +59,7 @@ Apple restricts generic fortune-telling apps. This app is positioned and built a
 
 ### Supporting Flows (Minimal — Option C Settings Sheet)
 - **Settings Sheet (`⚙` glass chip, `44×44pt` hit target):** Anchored with **`GO WITH YOUR GUT.`** (`Josefin Sans Bold`) + `×` close button and two clean underline tabs:
-  - **`Look`:** Single inset card with **`Day Ball` / `Night Ball`** paired dot swatches (`Obsidian`, `Bakelite`, `Amber`, `Jade`, `Oxblood`), **`Backdrop`** (`Auto / Day / Night`), and **`Atmosphere`** (`Snow / Leaves / Rain / Off`).
+  - **`Look`:** Single inset card with **`Day Ball` / `Night Ball`** paired dot swatches (`Obsidian`, `Bakelite`, `Amber`, `Jade`, `Oxblood`, `Pearl` — Night default), **`Backdrop`** (`Auto / Day / Night`), and **`Atmosphere`** (`Snow / Leaves / Rain / Off`).
   - **`Feel`:** Single inset card with **`Shake to Roll`**, **`Haptics`**, and **`Your Mix · Reset Taste`**, plus a personalized offline footer (`<N> rulings · <% > Hard Yes · Mostly <Top Category>`).
 - **Privacy Hygiene:** Zero storage of custom `Ask anything...` questions; local storage holds only anonymous category weights, toggles, paired Day/Night ball skins, `totalRulings`, and last-10 prompt IDs. Share Card PNGs export clean without extra metadata.
 

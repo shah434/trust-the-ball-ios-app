@@ -57,6 +57,7 @@ struct PromptItem: Identifiable, Codable, Equatable {
 }
 
 enum ThemeMode: String, CaseIterable, Identifiable {
+    case system
     case auto
     case day
     case night
@@ -65,14 +66,16 @@ enum ThemeMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .auto: return "Auto"
+        case .system: return "System"
+        case .auto: return "Auto (7pm–7am)"
         case .day: return "Day"
         case .night: return "Night"
         }
     }
 
-    func resolvedIsNight(date: Date = .now) -> Bool {
+    func resolvedIsNight(systemIsDark: Bool = false, date: Date = .now) -> Bool {
         switch self {
+        case .system: return systemIsDark
         case .night: return true
         case .day: return false
         case .auto:
@@ -88,16 +91,18 @@ enum BallSkin: String, CaseIterable, Identifiable {
     case amber
     case jade
     case oxblood
+    case pearl
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .obsidian: return "Obsidian"
+        case .obsidian: return "Prussian Slate"
         case .bakelite: return "Bakelite"
         case .amber: return "Amber"
         case .jade: return "Jade"
         case .oxblood: return "Oxblood"
+        case .pearl: return "Pearl"
         }
     }
 }
@@ -127,9 +132,9 @@ enum RollAnimationStyle: CaseIterable {
 
     var duration: Double {
         switch self {
-        case .pendulumSlosh: return 0.62
-        case .deepSubmerge: return 0.68
-        case .mechanicalDetent: return 0.46
+        case .pendulumSlosh: return 0.52
+        case .deepSubmerge: return 0.58
+        case .mechanicalDetent: return 0.39
         }
     }
 }

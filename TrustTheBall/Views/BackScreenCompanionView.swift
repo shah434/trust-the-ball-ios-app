@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Full-fidelity outward / Table Mode display synced directly to `GutCheckStore`.
+/// Full-fidelity outward / Table Mode display synced directly to `TrustTheBallStore`.
 /// Zero buttons or chrome — wakes automatically on roll or when placed flat on a table.
 struct BackScreenCompanionView: View {
-    @ObservedObject var store: GutCheckStore
+    let store: TrustTheBallStore
     let skin: BallSkin
     let isNight: Bool
     let season: SeasonLayer
@@ -31,6 +31,20 @@ struct BackScreenCompanionView: View {
             }
             .ignoresSafeArea()
 
+            let ambient = SkinPalette.palette(for: skin).ambientColor
+            RadialGradient(
+                colors: [
+                    ambient.opacity((isNight ? 0.26 : 0.20) * 0.70),
+                    ambient.opacity((isNight ? 0.10 : 0.08) * 0.70),
+                    .clear
+                ],
+                center: .center,
+                startRadius: 20,
+                endRadius: 380
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
             StarsBackdropView(isNight: isNight).ignoresSafeArea()
 
             ParticlesCanvasView(
@@ -43,10 +57,10 @@ struct BackScreenCompanionView: View {
 
             VStack(spacing: 18) {
                 if store.isTableFlat {
-                    Text("SHAKE LOCKED (FLAT)")
-                        .font(.system(size: 10, weight: .bold))
+                    Text("TABLE MODE · TAP TO ROLL")
+                        .font(.system(size: 11, weight: .bold))
                         .tracking(1.0)
-                        .foregroundColor(isNight ? Color(hex: 0xBFDBFE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.75))
+                        .foregroundStyle(isNight ? Color(hex: 0xBFDBFE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.75))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(isNight ? Color(hex: 0x0F172A).opacity(0.72) : Color.white.opacity(0.7))
@@ -58,7 +72,7 @@ struct BackScreenCompanionView: View {
                         .font(.system(size: 13.5, weight: .semibold))
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
-                        .foregroundColor(isNight ? Color(hex: 0xE2E8F0).opacity(0.58) : Color(hex: 0x27221D).opacity(0.58))
+                        .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.58) : Color(hex: 0x27221D).opacity(0.58))
                         .padding(.horizontal, 28)
                 }
 
@@ -75,6 +89,13 @@ struct BackScreenCompanionView: View {
                     fluidAngle: store.fluidAngle,
                     fluidOffsetX: store.fluidOffsetX,
                     fluidEnergy: store.fluidEnergy,
+                    isTiedFinal: store.isTiedFinal,
+                    tilt: store.tilt,
+                    rollWobbleAngle: store.rollWobbleAngle,
+                    rollWobbleY: store.rollWobbleY,
+                    rollScale: store.rollScale,
+                    shellSpinAngle: store.shellSpinAngle,
+                    reduceMotion: reduceMotion,
                     onTap: onTapRoll
                 )
             }
@@ -89,10 +110,10 @@ struct BackScreenCompanionView: View {
                                 .font(.system(size: 11, weight: .bold))
                                 .tracking(1.2)
                             Text("Wakes on roll")
-                                .font(.system(size: 10))
+                                .font(.system(size: 11))
                                 .opacity(0.65)
                         }
-                        .foregroundColor(Color(hex: 0xE2E8F0).opacity(0.52))
+                        .foregroundStyle(Color(hex: 0xE2E8F0).opacity(0.52))
                     )
                     .allowsHitTesting(false)
                     .transition(.opacity)

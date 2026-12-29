@@ -17,7 +17,7 @@
 | Section | Control | Options / Default | `@AppStorage` Key | Behavior |
 |---|---|---|---|---|
 | **Header** | `GO WITH YOUR GUT.` + `×` close | Left-aligned in **`Josefin Sans Bold`** (`14.5pt`, `0.15em` tracking); no subline | — | Clean, calm anchor echoing `GUT CHECK`. |
-| **Tab: `Look`** | Single inset card (`Ball Design` / `Backdrop` / `Atmosphere`) | **`Day Ball`** / **`Night Ball`** paired dots (`Obsidian`, `Bakelite`, `Amber`, `Jade`, `Oxblood`); **`Backdrop`** (`Auto / Day / Night`); **`Atmosphere`** (`Snow / Leaves / Rain / Off`) | `dayBallSkin`, `nightBallSkin`, `themeMode`, `seasonLayer` | Context-aware label swaps automatically between `Day Ball` and `Night Ball` so each theme remembers its own sphere. |
+| **Tab: `Look`** | Single inset card (`Ball Design` / `Backdrop` / `Atmosphere`) | **`Day Ball`** / **`Night Ball`** paired dots (`Obsidian`, `Bakelite`, `Amber`, `Jade`, `Oxblood`, `Pearl`); **`Backdrop`** (`Auto / Day / Night`); **`Atmosphere`** (`Snow / Leaves / Rain / Off`) | `dayBallSkin`, `nightBallSkin`, `themeMode`, `seasonLayer` | Context-aware label swaps automatically between `Day Ball` and `Night Ball` so each theme remembers its own sphere (`Obsidian` Day default, `Pearl` Night default). |
 | **Tab: `Feel`** | Single inset card (`Shake to Roll` / `Haptics` / `Your Mix`) | `Shake` (`true`), `Haptics` (`true`), **`Reset Taste`** action | `shakeEnabled`, `hapticsEnabled`, `promptWeights` | Pauses CoreMotion automatically while Settings sheet is open. |
 | **Reduce Motion** | System-synced (no duplicate row) | Mirrors `UIAccessibility.isReduceMotionEnabled` | — | Automatically replaces fluid slosh & particles with crisp `0.2s` crossfades. |
 | **Footer** | Personalized Local Stat (`Feel` tab) | `"<N> rulings · <% > Hard Yes · Mostly <Category>"` | `totalRulings`, `yesCount` | 100% on-device (`$0` backend, `Data Not Collected`). |
@@ -40,7 +40,7 @@
 
 ### Fix 2 — Dual-Axis Shake + Cooldown (`CoreMotion`)
 - Poll accelerometer at **`30Hz`** (not `100Hz`) to minimize power draw.
-- Require high-pass acceleration magnitude **> `2.1g`** across **at least 2 axes** within `180ms`.
+- Require acceleration magnitude **> `1.35g`** across **at least 2 axes** OR a **2-sample vector pulse > `1.55g`** within `220ms` (`750ms` cooldown) so casual wrist shakes trigger effortlessly without false table triggers.
 - Enforce an **`800ms` cooldown** after each roll.
 - Ignore shakes whenever:
   - `isAskFocused == true` (keyboard open)
@@ -56,7 +56,7 @@
 - Pressing **Return** or tapping the sphere dismisses the keyboard and rolls immediately.
 
 ### Fix 4 — Battery-Safe Particles & Glass (`120Hz ProMotion`)
-- Cap seasonal `Canvas` particle updates to **`30fps`** (visually indistinguishable for slow drifting snow/leaves, **4× cheaper** on ProMotion displays).
+- Run seasonal `Canvas(rendersAsynchronously: true)` particle updates at **`60fps`** (`.animation(minimumInterval: 1.0 / 60.0)`) and `StarsBackdropView` with math-based clear zone + `.drawingGroup()`.
 - Automatically pause rendering when:
   - `scenePhase != .active`
   - `ProcessInfo.processInfo.isLowPowerModeEnabled == true`

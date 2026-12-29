@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deep Blue vs Black on Warm — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #141418;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1420px;
+    margin: 0 auto 28px;
+  }
+  header h1 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    font-size: 13px;
+    color: #9a9aa4;
+    margin-top: 6px;
+  }
+
+  .grid {
+    max-width: 1420px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+    gap: 28px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 310px;
+    width: 100%;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+  }
+  .col-note {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.45;
+  }
+  .hex-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .hex-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: #cbd5e1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 3px 7px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Warm Day Phone Shell */
+  .phone {
+    width: 300px;
+    height: 626px;
+    border-radius: 42px;
+    background: radial-gradient(circle at 50% 48%, #ffffff 0%, #f6f5f1 52%, #ebe8df 100%);
+    color: #27221d;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1.5px rgba(255,255,255,0.16);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  .island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 24px;
+    border-radius: 99px;
+    background: #141416;
+    z-index: 30;
+  }
+
+  .top-bar {
+    padding: 46px 20px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .brand {
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #27221d;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .share-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #18181b;
+    background: rgba(255, 253, 249, 0.88);
+    border: 1px solid rgba(39, 34, 29, 0.10);
+  }
+  .gear {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 253, 249, 0.88);
+    border: 1px solid rgba(39, 34, 29, 0.10);
+    color: rgba(39, 34, 29, 0.78);
+    font-size: 13px;
+  }
+
+  .prompt-slot {
+    padding: 16px 22px 6px;
+    text-align: center;
+    z-index: 10;
+  }
+  .prompt-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: #141416;
+    line-height: 1.25;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+  }
+  .ground-shadow {
+    width: 196px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(58, 48, 36, 0.25) 0%, rgba(58, 48, 36, 0.10) 48%, rgba(58, 48, 36, 0) 76%);
+    margin-top: -12px;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+
+  .ball {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    padding: 33px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ball:active {
+    transform: scale(0.965);
+  }
+  .ball.rolling {
+    animation: wobble 0.48s ease-in-out;
+  }
+  @keyframes wobble {
+    0%   { transform: rotate(0deg) scale(1); }
+    25%  { transform: rotate(7deg) translateY(-6px) scale(1.02); }
+    60%  { transform: rotate(-5deg) translateY(3px) scale(0.99); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  .porthole {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #16397a 0%, #0a1a3a 58%, #030712 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #eef4ff;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+  }
+
+  .dock {
+    padding: 6px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+  .esc {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #52525b;
+  }
+  .cta {
+    width: 100%;
+    height: 48px;
+    border-radius: 99px;
+    border: none;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+  }
+  .cta:active {
+    transform: translateY(2.5px) scale(0.955);
+    filter: brightness(0.94);
+  }
+  .mode-pill {
+    display: flex;
+    padding: 3px;
+    border-radius: 99px;
+    background: #e6e2d8;
+    border: 1px solid rgba(39, 34, 29, 0.07);
+  }
+  .mode-opt {
+    flex: 1;
+    text-align: center;
+    padding: 7px 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 99px;
+    color: #6b645c;
+  }
+  .mode-opt.active {
+    background: #fffdf9;
+    color: #221d18;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  /* 0. Current Obsidian (Black) */
+  .ball-obsidian {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 44%),
+      radial-gradient(circle at 30% 24%, #454954 0%, #24272e 46%, #111318 86%, #0c0d11 100%);
+    box-shadow: inset 0 6px 14px rgba(255,255,255,0.18), inset 0 -18px 28px rgba(0,0,0,0.68), 0 16px 28px rgba(58,48,36,0.24);
+  }
+  .cta-obsidian {
+    background: linear-gradient(180deg, rgba(69,73,84,0.92) 0%, rgba(36,39,46,0.96) 52%, rgba(17,19,24,0.98) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 7px 16px rgba(17,19,24,0.28);
+  }
+
+  /* A. Midnight Navy */
+  .ball-navy {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.07) 24%, rgba(255,255,255,0) 44%),
+      radial-gradient(circle at 30% 24%, #2c4875 0%, #162848 46%, #091326 86%, #070f1f 100%);
+    box-shadow: inset 0 6px 14px rgba(191,219,254,0.22), inset 0 -18px 28px rgba(4,9,20,0.72), 0 16px 28px rgba(15,28,54,0.28);
+  }
+  .cta-navy {
+    background: linear-gradient(180deg, #335488 0%, #182c4f 54%, #0a1529 100%);
+    box-shadow: inset 0 1px 0 rgba(191,219,254,0.34), 0 7px 16px rgba(9,19,38,0.30);
+  }
+
+  /* B. Deep Cobalt / Sapphire */
+  .ball-cobalt {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.08) 24%, rgba(255,255,255,0) 44%),
+      radial-gradient(circle at 30% 24%, #2d5ca8 0%, #17366e 46%, #0b1b3b 86%, #08152e 100%);
+    box-shadow: inset 0 6px 14px rgba(186,230,253,0.26), inset 0 -18px 28px rgba(5,12,30,0.68), 0 16px 28px rgba(17,40,84,0.28);
+  }
+  .cta-cobalt {
+    background: linear-gradient(180deg, #3567b8 0%, #193b78 54%, #0c1d40 100%);
+    box-shadow: inset 0 1px 0 rgba(186,230,253,0.38), 0 7px 16px rgba(11,27,59,0.32);
+  }
+
+  /* C. Prussian Slate Blue */
+  .ball-prussian {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 44%),
+      radial-gradient(circle at 30% 24%, #354d6b 0%, #1b2b40 46%, #0d1624 86%, #0a111c 100%);
+    box-shadow: inset 0 6px 14px rgba(191,219,254,0.20), inset 0 -18px 28px rgba(5,10,18,0.70), 0 16px 28px rgba(24,36,54,0.26);
+  }
+  .cta-prussian {
+    background: linear-gradient(180deg, #3d587a 0%, #1e3047 54%, #0f1929 100%);
+    box-shadow: inset 0 1px 0 rgba(191,219,254,0.30), 0 7px 16px rgba(13,22,36,0.28);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Deep Blue vs. Black on Warm Cream</h1>
+    <p>Tap any ball or <strong>SHAKE OR TAP</strong> button to test the verdict roll. Comparing current Obsidian against three deep-blue palettes on the warm cream Day backdrop.</p>
+  </header>
+
+  <div class="grid">
+    <!-- Current Obsidian -->
+    <div class="col">
+      <div class="col-title">Current · Obsidian (Black)</div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="share-pill">↑ Share</span>
+            <span class="gear">⚙</span>
+          </div>
+        </div>
+        <div class="prompt-slot">
+          <div class="prompt-text">“Should we go to the next spot?”</div>
+        </div>
+        <div class="stage">
+          <div class="ball ball-obsidian" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-obsidian" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Current baseline — neutral charcoal-black against warm cream.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#454954"></span>#454954</span>
+        <span class="hex-chip"><span class="swatch" style="background:#24272E"></span>#24272E</span>
+        <span class="hex-chip"><span class="swatch" style="background:#111318"></span>#111318</span>
+      </div>
+    </div>
+
+    <!-- Option A: Midnight Navy -->
+    <div class="col">
+      <div class="col-title">Option A · Midnight Navy</div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="share-pill">↑ Share</span>
+            <span class="gear">⚙</span>
+          </div>
+        </div>
+        <div class="prompt-slot">
+          <div class="prompt-text">“Should we go to the next spot?”</div>
+        </div>
+        <div class="stage">
+          <div class="ball ball-navy" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-navy" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Rich, classic navy — ties naturally into the deep blue porthole without feeling loud.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#2C4875"></span>#2C4875</span>
+        <span class="hex-chip"><span class="swatch" style="background:#162848"></span>#162848</span>
+        <span class="hex-chip"><span class="swatch" style="background:#091326"></span>#091326</span>
+      </div>
+    </div>
+
+    <!-- Option B: Deep Cobalt -->
+    <div class="col">
+      <div class="col-title">Option B · Deep Cobalt</div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="share-pill">↑ Share</span>
+            <span class="gear">⚙</span>
+          </div>
+        </div>
+        <div class="prompt-slot">
+          <div class="prompt-text">“Should we go to the next spot?”</div>
+        </div>
+        <div class="stage">
+          <div class="ball ball-cobalt" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-cobalt" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">More saturated sapphire — highest contrast and jewel-like pop on warm cream.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#2D5CA8"></span>#2D5CA8</span>
+        <span class="hex-chip"><span class="swatch" style="background:#17366E"></span>#17366E</span>
+        <span class="hex-chip"><span class="swatch" style="background:#0B1B3B"></span>#0B1B3B</span>
+      </div>
+    </div>
+
+    <!-- Option C: Prussian Slate -->
+    <div class="col">
+      <div class="col-title">Option C · Prussian Slate</div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <div class="actions">
+            <span class="share-pill">↑ Share</span>
+            <span class="gear">⚙</span>
+          </div>
+        </div>
+        <div class="prompt-slot">
+          <div class="prompt-text">“Should we go to the next spot?”</div>
+        </div>
+        <div class="stage">
+          <div class="ball ball-prussian" onclick="rollBall(this)">
+            <div class="porthole">HARD YES.</div>
+          </div>
+          <div class="ground-shadow"></div>
+        </div>
+        <div class="dock">
+          <div class="esc">↻ BEST 2 OUT OF 3?</div>
+          <button class="cta cta-prussian" onclick="rollFromButton(this)">SHAKE OR TAP</button>
+          <div class="mode-pill">
+            <div class="mode-opt active">Classic</div>
+            <div class="mode-opt">Feeling Lucky</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-note">Muted blue-slate — softer, editorial transition from the warm cream backdrop.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#354D6B"></span>#354D6B</span>
+        <span class="hex-chip"><span class="swatch" style="background:#1B2B40"></span>#1B2B40</span>
+        <span class="hex-chip"><span class="swatch" style="background:#0D1624"></span>#0D1624</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const verdicts = [
+      "HARD YES.",
+      "COUNT ON IT.",
+      "NOT TONIGHT.",
+      "SKIP IT.",
+      "GO FOR IT.",
+      "SLEEP ON IT."
+    ];
+
+    function rollBall(ballEl) {
+      ballEl.classList.remove("rolling");
+      void ballEl.offsetWidth;
+      ballEl.classList.add("rolling");
+      const porthole = ballEl.querySelector(".porthole");
+      setTimeout(() => {
+        const next = verdicts[Math.floor(Math.random() * verdicts.length)];
+        porthole.textContent = next;
+      }, 220);
+    }
+
+    function rollFromButton(btn) {
+      const phone = btn.closest(".phone");
+      const ball = phone.querySelector(".ball");
+      rollBall(ball);
+    }
+  </script>
+</body>
+</html>

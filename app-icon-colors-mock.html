@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>App Icon: Oxblood Warm &amp; Dark Color Options — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d0f14;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1320px;
+    margin: 0 auto 28px;
+  }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #94a3b8; margin-top: 6px; max-width: 760px; line-height: 1.45; }
+
+  .section-label {
+    max-width: 1320px;
+    margin: 0 auto 14px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+
+  .grid {
+    max-width: 1320px;
+    margin: 0 auto 36px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 24px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .card-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #e2e8f0;
+    text-align: center;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.45;
+    min-height: 36px;
+  }
+
+  /* iOS Squircle App Icon */
+  .app-icon {
+    width: 120px;
+    height: 120px;
+    border-radius: 28px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .sphere {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .porthole {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+
+  /* Home Screen 54px preview */
+  .homescreen-strip {
+    width: 100%;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .homescreen-strip.light-wall {
+    background: linear-gradient(135deg, #e2e8f0 0%, #f5f2ea 55%, #cbd5e1 100%);
+  }
+  .homescreen-strip.dark-wall {
+    background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #060913 100%);
+  }
+  .hs-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .hs-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.34);
+  }
+  .hs-icon .sphere { width: 39px; height: 39px; }
+  .hs-icon .porthole { width: 23px; height: 23px; font-size: 6.5px; letter-spacing: 0.04em; }
+  .hs-name { font-size: 9.5px; font-weight: 500; }
+  .light-wall .hs-name { color: #1e293b; }
+  .dark-wall .hs-name { color: #f8fafc; }
+
+  .hex-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hex-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: #cbd5e1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 3px 7px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* WARM LIGHT OPTIONS */
+  .w-cobalt {
+    background: radial-gradient(circle at 50% 35%, #fcfaf4 0%, #efe9dc 60%, #dfd6c3 100%);
+  }
+  .w-cobalt .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.36) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #2d5ca8 0%, #17366e 48%, #0b1b3b 90%);
+    box-shadow: inset 0 4px 8px rgba(186,230,253,0.34), inset 0 -8px 14px rgba(5,12,30,0.75), 0 8px 18px rgba(11,27,59,0.34);
+  }
+  .w-cobalt .porthole {
+    background: radial-gradient(circle at 50% 38%, #1e40af 0%, #0a1838 62%, #030712 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.68);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.45);
+  }
+
+  .w-oxblood {
+    background: radial-gradient(circle at 50% 35%, #fcfaf4 0%, #efe9dc 60%, #dfd6c3 100%);
+  }
+  .w-oxblood .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #8f2d38 0%, #56161e 48%, #23070b 90%);
+    box-shadow: inset 0 4px 8px rgba(254,202,202,0.28), inset 0 -8px 14px rgba(20,4,7,0.78), 0 8px 18px rgba(71,21,27,0.34);
+  }
+  .w-oxblood .porthole {
+    background: radial-gradient(circle at 50% 38%, #1a3b7a 0%, #091733 62%, #030712 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.72);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.48);
+  }
+
+  /* DARK MODE OPTIONS */
+  .d-cobalt {
+    background: radial-gradient(circle at 50% 35%, #162954 0%, #0b152d 60%, #040814 100%);
+  }
+  .d-cobalt .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.36) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #2d5ca8 0%, #17366e 48%, #0b1b3b 90%);
+    box-shadow: inset 0 4px 8px rgba(186,230,253,0.34), 0 0 24px rgba(253,230,138,0.24);
+  }
+  .d-cobalt .porthole {
+    background: radial-gradient(circle at 50% 38%, #1e40af 0%, #0a1838 62%, #030712 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.68);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.50);
+  }
+
+  .d-oxblood {
+    background: radial-gradient(circle at 50% 35%, #260b10 0%, #120507 60%, #070203 100%);
+  }
+  .d-oxblood .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #8f2d38 0%, #56161e 48%, #23070b 90%);
+    box-shadow: inset 0 4px 8px rgba(254,202,202,0.30), 0 0 24px rgba(225,29,72,0.26);
+  }
+  .d-oxblood .porthole {
+    background: radial-gradient(circle at 50% 38%, #1a3b7a 0%, #091733 62%, #030712 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.72);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.48);
+  }
+
+  .d-jade {
+    background: radial-gradient(circle at 50% 35%, #0e2e2a 0%, #071715 60%, #030a09 100%);
+  }
+  .d-jade .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #2f7b70 0%, #174a44 48%, #0a2421 90%);
+    box-shadow: inset 0 4px 8px rgba(167,243,208,0.32), 0 0 24px rgba(45,212,191,0.24);
+  }
+  .d-jade .porthole {
+    background: radial-gradient(circle at 50% 38%, #12404a 0%, #081e24 62%, #03090c 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.68);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.45);
+  }
+
+  .d-amber {
+    background: radial-gradient(circle at 50% 35%, #2b1a06 0%, #140c03 60%, #080501 100%);
+  }
+  .d-amber .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #b37422 0%, #683e0e 48%, #291704 90%);
+    box-shadow: inset 0 4px 8px rgba(253,230,138,0.34), 0 0 24px rgba(217,119,6,0.28);
+  }
+  .d-amber .porthole {
+    background: radial-gradient(circle at 50% 38%, #1a3b7a 0%, #091733 62%, #030712 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.78);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.52);
+  }
+
+  .d-slate {
+    background: radial-gradient(circle at 50% 35%, #162442 0%, #0b1324 60%, #050811 100%);
+  }
+  .d-slate .sphere {
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, transparent 46%),
+      radial-gradient(circle at 32% 28%, #354d6b 0%, #1b2b40 48%, #0d1624 90%);
+    box-shadow: inset 0 4px 8px rgba(191,219,254,0.32), 0 0 24px rgba(147,197,253,0.22);
+  }
+  .d-slate .porthole {
+    background: radial-gradient(circle at 50% 38%, #1d4ed8 0%, #0b1c40 62%, #030712 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.64);
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(253,230,138,0.45);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>App Icon: Oxblood Warm + Dark Mode Options (“YES” Center)</h1>
+    <p>Comparing <strong>Deep Cobalt + Warm Gold</strong> vs. <strong>Oxblood (Blood) + Warm Gold</strong> on Warm Cream for Light Mode, plus 5 Dark Mode options from your skin palette.</p>
+  </header>
+
+  <div class="section-label">Light Mode (Warm Cream Tile)</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Warm · Deep Cobalt + Gold</div>
+      <div class="app-icon w-cobalt"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip light-wall">
+        <div class="hs-item">
+          <div class="hs-icon w-cobalt"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Your favorite cobalt jewel tone with warm gold rim on cream.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#2D5CA8"></span>#2D5CA8</span>
+        <span class="hex-chip"><span class="swatch" style="background:#FDE68A"></span>#FDE68A</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Warm · Oxblood (Blood) + Gold</div>
+      <div class="app-icon w-oxblood"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip light-wall">
+        <div class="hs-item">
+          <div class="hs-icon w-oxblood"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Rich oxblood crimson ball on warm cream — super vintage, luxe, and distinct on the Home Screen.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#8F2D38"></span>#8F2D38</span>
+        <span class="hex-chip"><span class="swatch" style="background:#23070B"></span>#23070B</span>
+        <span class="hex-chip"><span class="swatch" style="background:#FDE68A"></span>#FDE68A</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Dark Mode Options (With Warm Gold Rim)</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Dark 1 · Deep Cobalt + Gold</div>
+      <div class="app-icon d-cobalt"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip dark-wall">
+        <div class="hs-item">
+          <div class="hs-icon d-cobalt"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Sapphire glow on deep indigo night.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#2D5CA8"></span>#2D5CA8</span>
+        <span class="hex-chip"><span class="swatch" style="background:#0B152D"></span>#0B152D</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dark 2 · Oxblood + Gold</div>
+      <div class="app-icon d-oxblood"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip dark-wall">
+        <div class="hs-item">
+          <div class="hs-icon d-oxblood"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Matches the Oxblood Light icon seamlessly in Dark Mode.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#8F2D38"></span>#8F2D38</span>
+        <span class="hex-chip"><span class="swatch" style="background:#120507"></span>#120507</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dark 3 · Jade Emerald + Gold</div>
+      <div class="app-icon d-jade"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip dark-wall">
+        <div class="hs-item">
+          <div class="hs-icon d-jade"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Deep casino-table emerald with warm gold ring.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#2F7B70"></span>#2F7B70</span>
+        <span class="hex-chip"><span class="swatch" style="background:#071715"></span>#071715</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dark 4 · Amber Honey + Gold</div>
+      <div class="app-icon d-amber"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip dark-wall">
+        <div class="hs-item">
+          <div class="hs-icon d-amber"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Warm bourbon-amber glow on dark espresso.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#B37422"></span>#B37422</span>
+        <span class="hex-chip"><span class="swatch" style="background:#140C03"></span>#140C03</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dark 5 · Prussian Slate + Gold</div>
+      <div class="app-icon d-slate"><div class="sphere"><div class="porthole">YES</div></div></div>
+      <div class="homescreen-strip dark-wall">
+        <div class="hs-item">
+          <div class="hs-icon d-slate"><div class="sphere"><div class="porthole">YES</div></div></div>
+          <div class="hs-name">Trust the Ball</div>
+        </div>
+      </div>
+      <div class="card-sub">Matches your new default Prussian Slate skin + warm gold rim.</div>
+      <div class="hex-row">
+        <span class="hex-chip"><span class="swatch" style="background:#354D6B"></span>#354D6B</span>
+        <span class="hex-chip"><span class="swatch" style="background:#0B1324"></span>#0B1324</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

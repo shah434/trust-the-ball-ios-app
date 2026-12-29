@@ -1,66 +1,5 @@
 import SwiftUI
 
-struct StarsBackdropView: View {
-    let isNight: Bool
-
-    private let stars: [(x: CGFloat, y: CGFloat, size: CGFloat, alpha: Double)] = {
-        var rng: UInt64 = 42_1337
-        func next() -> Double {
-            rng = rng &* 6364136223846793005 &+ 1442695040888963407
-            return Double((rng >> 33) & 0xFFFFFF) / Double(0xFFFFFF)
-        }
-        return (0..<48).map { _ in
-            (
-                x: CGFloat(next()),
-                y: CGFloat(next() * 0.48),
-                size: CGFloat(1.1 + next() * 1.9),
-                alpha: 0.25 + next() * 0.55
-            )
-        }
-    }()
-
-    var body: some View {
-        Canvas { context, size in
-            for star in stars {
-                let rect = CGRect(
-                    x: star.x * size.width,
-                    y: star.y * size.height,
-                    width: star.size,
-                    height: star.size
-                )
-                context.fill(
-                    Path(ellipseIn: rect),
-                    with: .color(Color(hex: 0xE2E8F0).opacity(star.alpha))
-                )
-            }
-        }
-        // Soft radial mask clears stars cleanly behind the Ask anything... / Feeling Lucky text band
-        .mask(
-            GeometryReader { geo in
-                ZStack {
-                    Color.white
-                    Ellipse()
-                        .fill(
-                            RadialGradient(
-                                colors: [.black, .black, .clear],
-                                center: .center,
-                                startRadius: 10,
-                                endRadius: geo.size.width * 0.46
-                            )
-                        )
-                        .frame(width: geo.size.width * 0.85, height: 150)
-                        .position(x: geo.size.width * 0.5, y: geo.size.height * 0.20)
-                        .blendMode(.destinationOut)
-                }
-                .compositingGroup()
-            }
-        )
-        .opacity(isNight ? 1 : 0)
-        .allowsHitTesting(false)
-        .animation(.easeInOut(duration: 0.35), value: isNight)
-    }
-}
-
 struct ParticlesCanvasView: View {
     let season: SeasonLayer
     let isActive: Bool
@@ -71,8 +10,8 @@ struct ParticlesCanvasView: View {
         if season == .off || reduceMotion || !isActive {
             EmptyView()
         } else {
-            TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { timeline in
-                Canvas { context, size in
+            TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+                Canvas(opaque: false, colorMode: .nonLinear, rendersAsynchronously: true) { context, size in
                     Self.drawParticles(
                         context: context,
                         size: size,
