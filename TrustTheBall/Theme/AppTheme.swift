@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 struct SkinPalette {
@@ -76,7 +77,15 @@ struct SkinPalette {
 }
 
 enum BrandFont {
+    private static let didRegister: Bool = {
+        if let url = Bundle.main.url(forResource: "JosefinSans-Bold", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return true
+    }()
+
     static func wordmark(size: CGFloat = 18) -> Font {
+        _ = didRegister
         if UIFont(name: "JosefinSans-Bold", size: size) != nil {
             return .custom("JosefinSans-Bold", size: size, relativeTo: .headline)
         }

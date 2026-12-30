@@ -67,116 +67,101 @@ struct BallSphereView: View {
             ZStack {
                 // Spinning outer shell & specular shine (keeps porthole upright)
                 ZStack {
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                stops: [
-                                    .init(color: palette.highlight, location: 0.0),
-                                    .init(color: palette.mid, location: 0.46),
-                                    .init(color: palette.deep, location: 0.86),
-                                    .init(color: palette.deep.opacity(0.95), location: 1.0)
-                                ],
-                                center: UnitPoint(x: 0.30, y: 0.24),
-                                startRadius: 8,
-                                endRadius: 172
+                    ZStack {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    stops: [
+                                        .init(color: palette.highlight, location: 0.0),
+                                        .init(color: palette.mid, location: 0.46),
+                                        .init(color: palette.deep, location: 0.86),
+                                        .init(color: palette.deep.opacity(0.95), location: 1.0)
+                                    ],
+                                    center: UnitPoint(x: 0.30, y: 0.24),
+                                    startRadius: 8,
+                                    endRadius: 172
+                                )
                             )
-                        )
-                        .overlay(
-                            // 3D spherical curvature vignette along outer circumference
-                            Circle()
-                                .fill(
-                                    RadialGradient(
-                                        stops: [
-                                            .init(color: .clear, location: 0.0),
-                                            .init(color: .clear, location: 0.68),
-                                            .init(color: .black.opacity(skin == .pearl ? 0.22 : 0.42), location: 1.0)
-                                        ],
-                                        center: .center,
-                                        startRadius: 0,
-                                        endRadius: 148
+                            .overlay(
+                                // 3D spherical curvature vignette along outer circumference
+                                Circle()
+                                    .fill(
+                                        RadialGradient(
+                                            stops: [
+                                                .init(color: .clear, location: 0.0),
+                                                .init(color: .clear, location: 0.68),
+                                                .init(color: .black.opacity(skin == .pearl ? 0.22 : 0.42), location: 1.0)
+                                            ],
+                                            center: .center,
+                                            startRadius: 0,
+                                            endRadius: 148
+                                        )
                                     )
-                                )
-                        )
-                        .overlay(
-                            Circle()
-                                .stroke(
-                                    showAurora ? Color(hex: 0xE0F2FE).opacity(0.85) : .clear,
-                                    lineWidth: showAurora ? 1.8 : 0
-                                )
-                        )
-                        .shadow(color: showAurora ? Color(hex: 0xBAE6FD).opacity(0.62) : palette.ambientColor.opacity(isNight ? 0.24 : 0.18), radius: 32)
-                        .shadow(
-                            color: groundShadowTint.opacity(isNight ? 0.58 : 0.24),
-                            radius: 26,
-                            y: 14
-                        )
-
-                    // Subtle bottom-right reflected bounce light to separate sphere from dark/warm backdrops
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    (skin == .pearl ? Color.white : palette.rim).opacity(isNight ? 0.34 : 0.22),
-                                    .clear
-                                ],
-                                center: UnitPoint(x: 0.78, y: 0.80),
-                                startRadius: 4,
-                                endRadius: 120
                             )
-                        )
-                        .allowsHitTesting(false)
-
-                    // Soft optical studio sheen + curved glass rim edge shine
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    .white.opacity(skin == .pearl ? 0.55 : 0.26),
-                                    .white.opacity(skin == .pearl ? 0.16 : 0.07),
-                                    .clear
-                                ],
-                                center: UnitPoint(x: 0.28, y: 0.22),
-                                startRadius: 4,
-                                endRadius: 118
+                            .shadow(
+                                color: groundShadowTint.opacity(isNight ? 0.58 : 0.24),
+                                radius: 26,
+                                y: 14
                             )
-                        )
-                        .offset(
-                            x: -(reduceMotion ? 0 : tilt.x * 5),
-                            y: -(reduceMotion ? 0 : tilt.y * 5)
-                        )
-                        .allowsHitTesting(false)
 
-                    // Curved upper-left edge rim shine
-                    Circle()
-                        .trim(from: 0.56, to: 0.78)
-                        .stroke(
-                            LinearGradient(
-                                colors: [.clear, .white.opacity(skin == .pearl ? 0.72 : 0.36), .clear],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ),
-                            style: StrokeStyle(lineWidth: 2.2, lineCap: .round)
-                        )
-                        .padding(3)
-                        .blur(radius: 1.0)
-                        .allowsHitTesting(false)
+                        // Subtle bottom-right reflected bounce light to separate sphere from dark/warm backdrops
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        (skin == .pearl ? Color.white : palette.rim).opacity(isNight ? 0.34 : 0.22),
+                                        .clear
+                                    ],
+                                    center: UnitPoint(x: 0.78, y: 0.80),
+                                    startRadius: 4,
+                                    endRadius: 120
+                                )
+                            )
+                            .allowsHitTesting(false)
 
-                    // Subtle lower-right rim bounce shine
-                    Circle()
-                        .trim(from: 0.06, to: 0.24)
-                        .stroke(
-                            LinearGradient(
-                                colors: [.clear, .white.opacity(skin == .pearl ? 0.45 : 0.20), .clear],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ),
-                            style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
-                        )
-                        .padding(3)
-                        .blur(radius: 1.2)
-                        .allowsHitTesting(false)
+                        // Curved upper-left edge rim shine
+                        Circle()
+                            .trim(from: 0.56, to: 0.78)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [.clear, .white.opacity(skin == .pearl ? 0.62 : 0.28), .clear],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ),
+                                style: StrokeStyle(lineWidth: 2.2, lineCap: .round)
+                            )
+                            .padding(3)
+                            .allowsHitTesting(false)
+
+                        // Subtle lower-right rim bounce shine
+                        Circle()
+                            .trim(from: 0.06, to: 0.24)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [.clear, .white.opacity(skin == .pearl ? 0.38 : 0.16), .clear],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ),
+                                style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
+                            )
+                            .padding(3)
+                            .allowsHitTesting(false)
+                    }
+                    .drawingGroup()
+
+                    // Tilt-isolated studio sheen (moves at 30Hz without re-rendering outer shell)
+                    TiltSheenLayer(skin: skin, tilt: tilt, reduceMotion: reduceMotion)
                 }
                 .rotationEffect(.degrees(reduceMotion ? 0 : shellSpinAngle))
+                .overlay(
+                    Circle()
+                        .stroke(
+                            showAurora ? palette.trimColor.opacity(0.82) : .clear,
+                            lineWidth: showAurora ? 1.8 : 0
+                        )
+                        .allowsHitTesting(false)
+                )
+                .shadow(color: showAurora ? palette.trimColor.opacity(0.55) : palette.ambientColor.opacity(isNight ? 0.24 : 0.18), radius: 32)
 
                 // Recessed porthole window
                 ZStack {
@@ -199,40 +184,19 @@ struct BallSphereView: View {
                                 .animation(.easeOut(duration: 0.16), value: chargeLevel)
                         )
 
-                    // Damped fluid churn layer
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [Color(hex: 0x93C5FD).opacity(0.22), .clear],
-                                center: UnitPoint(x: 0.28, y: 0.32),
-                                startRadius: 2,
-                                endRadius: 64
-                            )
-                        )
-                        .overlay(
-                            Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [Color(hex: 0x38BDF8).opacity(0.18), .clear],
-                                        center: UnitPoint(x: 0.72, y: 0.68),
-                                        startRadius: 2,
-                                        endRadius: 64
-                                    )
-                                )
-                        )
-                        .frame(width: 218, height: 218)
-                        .drawingGroup()
-                        .offset(
-                            x: fluidOffsetX + (reduceMotion ? 0 : tilt.x * 4),
-                            y: reduceMotion ? 0 : tilt.y * 4
-                        )
-                        .rotationEffect(.degrees(fluidAngle + chargeLevel * 95))
-                        .scaleEffect(1.0 + fluidEnergy * 0.06 + chargeLevel * 0.05)
-                        .opacity(0.26 + fluidEnergy * 0.62 + chargeLevel * 0.32)
-                        .allowsHitTesting(false)
+                    // Damped fluid churn layer (tilt-isolated)
+                    TiltFluidLayer(
+                        tilt: tilt,
+                        fluidOffsetX: fluidOffsetX,
+                        fluidAngle: fluidAngle,
+                        fluidEnergy: fluidEnergy,
+                        chargeLevel: chargeLevel,
+                        reduceMotion: reduceMotion
+                    )
 
-                    // Readout inside safe box
-                    VStack(spacing: 8) {
+                    // Readout inside safe box (tilt-isolated)
+                    TiltReadoutWrapper(tilt: tilt, reduceMotion: reduceMotion) {
+                        VStack(spacing: 8) {
                         if isTiedFinal && !isRolling {
                             Text("MATCH POINT")
                                 .font(.system(size: 11, weight: .heavy))
@@ -279,11 +243,11 @@ struct BallSphereView: View {
                                     .foregroundStyle(Color(hex: 0xEEF4FF))
                             }
                         }
+                        }
+                        .opacity(isRolling ? 0.25 : 1.0)
+                        .scaleEffect(isRolling ? 0.90 : (1.0 + chargeLevel * 0.04))
+                        .animation(.easeOut(duration: 0.22), value: isRolling)
                     }
-                    .offset(x: reduceMotion ? 0 : tilt.x * 2.5, y: reduceMotion ? 0 : tilt.y * 2.5)
-                    .opacity(isRolling ? 0.25 : 1.0)
-                    .scaleEffect(isRolling ? 0.90 : (1.0 + chargeLevel * 0.04))
-                    .animation(.easeOut(duration: 0.22), value: isRolling)
                 }
                 .frame(width: 218, height: 218)
                 .clipShape(Circle())
@@ -341,17 +305,10 @@ struct BallSphereView: View {
 
     private var portholeRingColor: Color {
         if showAurora || chargeLevel > 0.25 {
-            return Color(hex: 0xE0F2FE)
-        }
-        if polarityPulse, let polarity = currentVerdict?.polarity {
-            switch polarity {
-            case .yes: return Color(hex: 0x6EE7B7).opacity(0.88)
-            case .no: return Color(hex: 0xFBBF24).opacity(0.85)
-            case .maybe: return Color(hex: 0xCBD5E1).opacity(0.82)
-            }
+            return palette.trimColor.opacity(0.88)
         }
         if isTiedFinal && !isRolling {
-            return Color(hex: 0xFDE68A).opacity(0.68)
+            return palette.trimColor.opacity(0.75)
         }
         return palette.trimColor.opacity(isNight ? 0.42 : 0.36)
     }
@@ -423,5 +380,88 @@ struct BallSphereView: View {
                     .foregroundStyle(isYes ? Color(hex: 0x0B1020) : Color(hex: 0xE2E8F0))
             }
         }
+    }
+}
+
+private struct TiltSheenLayer: View {
+    let skin: BallSkin
+    let tilt: TiltState
+    let reduceMotion: Bool
+
+    var body: some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    colors: [
+                        .white.opacity(skin == .pearl ? 0.55 : 0.26),
+                        .white.opacity(skin == .pearl ? 0.16 : 0.07),
+                        .clear
+                    ],
+                    center: UnitPoint(x: 0.28, y: 0.22),
+                    startRadius: 4,
+                    endRadius: 118
+                )
+            )
+            .offset(
+                x: -(reduceMotion ? 0 : tilt.x * 5),
+                y: -(reduceMotion ? 0 : tilt.y * 5)
+            )
+            .allowsHitTesting(false)
+    }
+}
+
+private struct TiltFluidLayer: View {
+    let tilt: TiltState
+    let fluidOffsetX: CGFloat
+    let fluidAngle: Double
+    let fluidEnergy: Double
+    let chargeLevel: Double
+    let reduceMotion: Bool
+
+    var body: some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    colors: [Color(hex: 0x93C5FD).opacity(0.22), .clear],
+                    center: UnitPoint(x: 0.28, y: 0.32),
+                    startRadius: 2,
+                    endRadius: 64
+                )
+            )
+            .overlay(
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [Color(hex: 0x38BDF8).opacity(0.18), .clear],
+                            center: UnitPoint(x: 0.72, y: 0.68),
+                            startRadius: 2,
+                            endRadius: 64
+                        )
+                    )
+            )
+            .frame(width: 218, height: 218)
+            .drawingGroup()
+            .offset(
+                x: fluidOffsetX + (reduceMotion ? 0 : tilt.x * 4),
+                y: reduceMotion ? 0 : tilt.y * 4
+            )
+            .rotationEffect(.degrees(fluidAngle + chargeLevel * 95))
+            .scaleEffect(1.0 + fluidEnergy * 0.06 + chargeLevel * 0.05)
+            .opacity(0.26 + fluidEnergy * 0.62 + chargeLevel * 0.32)
+            .allowsHitTesting(false)
+    }
+}
+
+private struct TiltReadoutWrapper<Content: View>: View {
+    let tilt: TiltState
+    let reduceMotion: Bool
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .offset(
+                x: reduceMotion ? 0 : tilt.x * 2.5,
+                y: reduceMotion ? 0 : tilt.y * 2.5
+            )
     }
 }

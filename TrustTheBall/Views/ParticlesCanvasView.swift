@@ -10,7 +10,7 @@ struct ParticlesCanvasView: View {
         if season == .off || reduceMotion || !isActive {
             EmptyView()
         } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 Canvas(opaque: false, colorMode: .nonLinear, rendersAsynchronously: true) { context, size in
                     Self.drawParticles(
                         context: context,
@@ -26,6 +26,7 @@ struct ParticlesCanvasView: View {
 
     static func drawParticles(context: GraphicsContext, size: CGSize, time: TimeInterval, season: SeasonLayer) {
         guard season != .off else { return }
+        let sizeScale = 1.35
         for i in 0..<28 {
             let fi = Double(i)
             let seedX = (sin(fi * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
@@ -40,14 +41,14 @@ struct ParticlesCanvasView: View {
 
             switch season {
             case .snow:
-                let r = CGFloat(1.6 + Double(i % 3) * 0.9)
+                let r = CGFloat((1.6 + Double(i % 3) * 0.9) * sizeScale)
                 context.fill(
                     Path(ellipseIn: CGRect(x: x, y: y, width: r * 2, height: r * 2)),
                     with: .color(Color(hex: 0x788091).opacity(0.30))
                 )
             case .leaves:
-                let w = CGFloat(6.0 + Double(i % 3) * 2.0)
-                let h = CGFloat(3.4)
+                let w = CGFloat((6.0 + Double(i % 3) * 2.0) * sizeScale)
+                let h = CGFloat(3.4 * sizeScale)
                 var leaf = context
                 leaf.translateBy(x: x, y: y)
                 leaf.rotate(by: .radians(time * 0.7 + fi))
@@ -58,8 +59,8 @@ struct ParticlesCanvasView: View {
             case .rain:
                 var path = Path()
                 path.move(to: CGPoint(x: x, y: y))
-                path.addLine(to: CGPoint(x: x - 3, y: y + 12))
-                context.stroke(path, with: .color(Color(hex: 0x4B6991).opacity(0.24)), lineWidth: 1.2)
+                path.addLine(to: CGPoint(x: x - 3 * sizeScale, y: y + 12 * sizeScale))
+                context.stroke(path, with: .color(Color(hex: 0x4B6991).opacity(0.24)), lineWidth: 1.2 * sizeScale)
             case .off:
                 break
             }

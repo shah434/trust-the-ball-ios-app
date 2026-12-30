@@ -11,8 +11,8 @@ final class ShakeDetector {
     var isSuppressed: Bool = false
     var onShake: (() -> Void)?
 
-    private let threshold: Double = 1.35
-    private let vectorThreshold: Double = 1.55
+    private let threshold: Double = 0.95
+    private let vectorThreshold: Double = 1.15
     private let axisWindow: TimeInterval = 0.22
     private let cooldown: TimeInterval = 0.75
     private var lastVectorSpike: TimeInterval = 0
@@ -32,7 +32,7 @@ final class ShakeDetector {
         }
     }
 
-    private func evaluate(ax: Double, ay: Double, az: Double) {
+    func evaluate(ax: Double, ay: Double, az: Double) {
         guard isEnabled, !isSuppressed else { return }
         let now = Date()
         guard now.timeIntervalSince(lastTrigger) >= cooldown else { return }

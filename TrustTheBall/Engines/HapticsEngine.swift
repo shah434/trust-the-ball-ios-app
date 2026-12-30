@@ -36,8 +36,33 @@ final class HapticsEngine {
 
     func playPress() {
         guard isEnabled else { return }
-        softGenerator.impactOccurred(intensity: 0.84)
-        softGenerator.prepare()
+        if let engine, CHHapticEngine.capabilitiesForHardware().supportsHaptics {
+            let events = [
+                CHHapticEvent(
+                    eventType: .hapticTransient,
+                    parameters: [
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
+                        CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.25)
+                    ],
+                    relativeTime: 0
+                ),
+                CHHapticEvent(
+                    eventType: .hapticTransient,
+                    parameters: [
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.65),
+                        CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.72)
+                    ],
+                    relativeTime: 0.045
+                )
+            ]
+            if let pattern = try? CHHapticPattern(events: events, parameters: []),
+               let player = try? engine.makePlayer(with: pattern) {
+                try? player.start(atTime: 0)
+                return
+            }
+        }
+        heavyGenerator.impactOccurred(intensity: 0.95)
+        heavyGenerator.prepare()
     }
 
     func playRollStart(deciding: Bool) {

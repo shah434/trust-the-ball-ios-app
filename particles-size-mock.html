@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atmosphere Particles (+15% Size) — Trust the Ball</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: #0d0f14;
+    color: #f4f4f6;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1120px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 13px; color: #94a3b8; margin-top: 6px; max-width: 620px; line-height: 1.45; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .ctrl-btn.active {
+    background: rgba(186, 230, 253, 0.20);
+    border-color: rgba(186, 230, 253, 0.58);
+    color: #e0f2fe;
+  }
+  .dial-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .dial-wrap input { width: 84px; accent-color: #bae6fd; cursor: pointer; }
+  #scale-pct {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #bae6fd;
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 32px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .col-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+  }
+  .col-note {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  .phone {
+    width: 320px;
+    height: 650px;
+    border-radius: 46px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+  }
+  .phone.warm {
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f2ea 55%, #e6dfd1 100%);
+    color: #221d18;
+  }
+  .phone.night {
+    background: radial-gradient(circle at 50% 38%, #162447 0%, #0a1022 55%, #040711 100%);
+    color: #f8fafc;
+  }
+  canvas.particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .ambient-wash {
+    position: absolute;
+    inset: -30px;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle at 50% 48%, rgba(59, 91, 130, 0.20) 0%, transparent 68%);
+  }
+
+  .top-bar {
+    padding: 44px 20px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; }
+  .chip {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 99px;
+    backdrop-filter: blur(14px);
+  }
+  .warm .chip {
+    background: rgba(255,255,255,0.68);
+    border: 1px solid rgba(186,230,253,0.40);
+    color: #221d18;
+  }
+  .night .chip {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(186,230,253,0.28);
+    color: #f8fafc;
+  }
+
+  .prompt-slot {
+    padding: 16px 24px 6px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    z-index: 10;
+  }
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+  }
+  .ball {
+    width: 244px;
+    height: 244px;
+    border-radius: 50%;
+    padding: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34) 0%, transparent 45%),
+      radial-gradient(circle at 32% 26%, #354d6b 0%, #1b2b40 48%, #0d1624 90%);
+    box-shadow: inset 0 8px 18px rgba(191,219,254,0.26), inset 0 -18px 30px rgba(4,9,20,0.75), 0 20px 42px rgba(13,22,36,0.30);
+  }
+  .porthole {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1b4694 0%, #0b1c40 58%, #030712 100%);
+    border: 1.25px solid rgba(186, 230, 253, 0.42);
+    box-shadow: inset 0 12px 24px rgba(0,0,0,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #f4f7ff;
+  }
+  .dock {
+    padding: 8px 18px 22px;
+    z-index: 10;
+  }
+  .cta {
+    width: 100%;
+    height: 50px;
+    border-radius: 99px;
+    border: 1px solid rgba(186, 230, 253, 0.34);
+    background: linear-gradient(180deg, rgba(53,77,107,0.90) 0%, rgba(27,43,64,0.95) 55%, rgba(13,22,36,0.98) 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Atmosphere Particles: Current vs. +25% Larger</h1>
+      <p>Side-by-side comparison using the exact particle math from <code>ParticlesCanvasView.swift</code>. Switch between <strong>Snow</strong>, <strong>Leaves</strong>, and <strong>Rain</strong> or adjust the slider.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn season-btn active" onclick="setSeason('snow', this)">Snow</button>
+      <button class="ctrl-btn season-btn" onclick="setSeason('leaves', this)">Leaves</button>
+      <button class="ctrl-btn season-btn" onclick="setSeason('rain', this)">Rain</button>
+      <span style="width:1px;height:20px;background:rgba(255,255,255,0.14);"></span>
+      <button class="ctrl-btn theme-btn active" onclick="setTheme('warm', this)">Warm Day</button>
+      <button class="ctrl-btn theme-btn" onclick="setTheme('night', this)">Night Sky</button>
+      <span style="width:1px;height:20px;background:rgba(255,255,255,0.14);"></span>
+      <label class="dial-wrap">
+        <span>Right Size</span>
+        <input type="range" min="100" max="150" value="125" oninput="setScale(this.value)" />
+        <span id="scale-pct">125%</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <div class="col-title">Current (100%)</div>
+      <div class="phone warm" id="phone-left">
+        <div class="ambient-wash"></div>
+        <canvas class="particles" id="canvas-left" width="640" height="1300"></canvas>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <span class="chip">↑ Share</span>
+        </div>
+        <div class="prompt-slot">“Should we go to the next spot?”</div>
+        <div class="stage">
+          <div class="ball"><div class="porthole">HARD YES.</div></div>
+        </div>
+        <div class="dock">
+          <button class="cta">SHAKE OR TAP</button>
+        </div>
+      </div>
+      <div class="col-note" id="note-left">Snow radius: 1.6–3.4 pt</div>
+    </div>
+
+    <div class="col">
+      <div class="col-title">Proposed (+25% Larger)</div>
+      <div class="phone warm" id="phone-right">
+        <div class="ambient-wash"></div>
+        <canvas class="particles" id="canvas-right" width="640" height="1300"></canvas>
+        <div class="top-bar">
+          <div class="brand">TRUST THE BALL</div>
+          <span class="chip">↑ Share</span>
+        </div>
+        <div class="prompt-slot">“Should we go to the next spot?”</div>
+        <div class="stage">
+          <div class="ball"><div class="porthole">HARD YES.</div></div>
+        </div>
+        <div class="dock">
+          <button class="cta">SHAKE OR TAP</button>
+        </div>
+      </div>
+      <div class="col-note" id="note-right">Snow radius: 2.00–4.25 pt (125%)</div>
+    </div>
+  </div>
+
+  <script>
+    let season = "snow";
+    let rightScale = 1.25;
+
+    const notes = {
+      snow:   (s) => `Snow radius: ${(1.6*s).toFixed(2)}–${(3.4*s).toFixed(2)} pt`,
+      leaves: (s) => `Leaves: ${(6*s).toFixed(1)}–${(10*s).toFixed(1)} × ${(3.4*s).toFixed(2)} pt`,
+      rain:   (s) => `Rain streak: ${(12*s).toFixed(1)} pt long, ${(1.2*s).toFixed(2)} pt wide`
+    };
+
+    function updateNotes() {
+      document.getElementById("note-left").textContent = notes[season](1.0);
+      document.getElementById("note-right").textContent = notes[season](rightScale) + ` (${Math.round(rightScale*100)}%)`;
+    }
+
+    function setSeason(next, btn) {
+      season = next;
+      document.querySelectorAll(".season-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updateNotes();
+    }
+
+    function setTheme(mode, btn) {
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["phone-left", "phone-right"].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove("warm", "night");
+        el.classList.add(mode);
+      });
+    }
+
+    function setScale(val) {
+      rightScale = Number(val) / 100;
+      document.getElementById("scale-pct").textContent = `${val}%`;
+      updateNotes();
+    }
+
+    function drawParticles(canvas, time, scale) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = 2; // matches 640x1300 for 320x650
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < 28; i++) {
+        const seedX = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+        const baseX = Math.abs(seedX);
+        const rainSpeed = 0.42 + (i % 5) * 0.04;
+        const driftSpeed = 0.045 + (i % 6) * 0.012;
+        const speed = season === "rain" ? rainSpeed : driftSpeed;
+        const rawY = (baseX + time * speed) % 1.12;
+        const y = (rawY - 0.06) * h;
+        const sway = (season === "rain" ? -12.0 * rawY : Math.sin(time * 0.9 + i) * 14.0) * dpr;
+        const x = baseX * w + sway;
+
+        if (season === "snow") {
+          const r = (1.6 + (i % 3) * 0.9) * scale * dpr;
+          ctx.fillStyle = "rgba(120, 128, 145, 0.34)";
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (season === "leaves") {
+          const lw = (6.0 + (i % 3) * 2.0) * scale * dpr;
+          const lh = 3.4 * scale * dpr;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(time * 0.7 + i);
+          ctx.fillStyle = "rgba(194, 88, 34, 0.46)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, lw / 2, lh / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (season === "rain") {
+          ctx.strokeStyle = "rgba(75, 105, 145, 0.28)";
+          ctx.lineWidth = 1.2 * scale * dpr;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 3 * scale * dpr, y + 12 * scale * dpr);
+          ctx.stroke();
+        }
+      }
+    }
+
+    const leftCanvas = document.getElementById("canvas-left");
+    const rightCanvas = document.getElementById("canvas-right");
+    let last = 0;
+    function loop(now) {
+      if (now - last >= 33) {
+        const t = now / 1000;
+        drawParticles(leftCanvas, t, 1.0);
+        drawParticles(rightCanvas, t, rightScale);
+        last = now;
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

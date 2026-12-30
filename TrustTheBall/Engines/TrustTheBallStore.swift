@@ -50,6 +50,7 @@ final class TrustTheBallStore {
 
     @ObservationIgnored private let motionManager = CMMotionManager()
     @ObservationIgnored private var rollTask: Task<Void, Never>? = nil
+    @ObservationIgnored private var auroraTask: Task<Void, Never>? = nil
     @ObservationIgnored private var backSleepTask: Task<Void, Never>? = nil
     @ObservationIgnored private var idleWatchTask: Task<Void, Never>? = nil
     @ObservationIgnored private var lastInteraction: Date = .now
@@ -81,9 +82,27 @@ final class TrustTheBallStore {
             guard let self else { return }
             self.triggerRoll(reduceMotion: self.reduceMotion, onRollRecorded: nil)
         }
-        shakeDetector.start()
+        if !motionManager.isDeviceMotionAvailable {
+            shakeDetector.start()
+        }
         startTableFlatMonitor()
-        startIdleWatch()
+        scheduleIdleSleep()
+    }
+
+    func resumeMotion() {
+        if !motionManager.isDeviceMotionAvailable {
+            shakeDetector.start()
+        }
+        startTableFlatMonitor()
+        wakeParticles()
+    }
+
+    func pauseMotion() {
+        shakeDetector.stop()
+        if motionManager.isDeviceMotionActive {
+            motionManager.stopDeviceMotionUpdates()
+        }
+        idleWatchTask?.cancel()
     }
 
     func stop() {
@@ -92,6 +111,7 @@ final class TrustTheBallStore {
             motionManager.stopDeviceMotionUpdates()
         }
         rollTask?.cancel()
+        auroraTask?.cancel()
         backSleepTask?.cancel()
         idleWatchTask?.cancel()
     }
@@ -104,6 +124,7 @@ final class TrustTheBallStore {
     func wakeParticles() {
         lastInteraction = .now
         particlesActive = true
+        scheduleIdleSleep()
     }
 
     func armForUnfoldReveal() {
@@ -116,6 +137,7 @@ final class TrustTheBallStore {
 
     func resetOnDuoClose() {
         rollTask?.cancel()
+        auroraTask?.cancel()
         isRolling = false
         isArmedForUnfold = false
         seriesTarget = 1
@@ -139,6 +161,7 @@ final class TrustTheBallStore {
     func switchMode(to next: AppMode) {
         guard mode != next else { return }
         rollTask?.cancel()
+        auroraTask?.cancel()
         isRolling = false
         withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
             mode = next
@@ -158,6 +181,7 @@ final class TrustTheBallStore {
             content.recordPromptSkip(category: prompt.category, quickFlip: elapsed < 1.0)
         }
         rollTask?.cancel()
+        auroraTask?.cancel()
         isRolling = false
         seriesTarget = 1
         rolls = []
@@ -171,6 +195,8 @@ final class TrustTheBallStore {
 
     func triggerRoll(reduceMotion: Bool, chargePower: Double = 0, onRollRecorded: ((Verdict) -> Void)?) {
         guard !isRolling else { return }
+        rollTask?.cancel()
+        auroraTask?.cancel()
         wakeParticles()
         wakeBackScreen()
 
@@ -334,9 +360,10 @@ final class TrustTheBallStore {
             self.isRolling = false
 
             if shouldAurora {
-                try? await Task.sleep(for: .seconds(1.5))
-                if !Task.isCancelled {
-                    withAnimation(.easeOut(duration: 0.4)) { self.showAurora = false }
+                self.auroraTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .seconds(2.0))
+                    guard let self, !Task.isCancelled else { return }
+                    withAnimation(.easeOut(duration: 0.6)) { self.showAurora = false }
                 }
             }
         }
@@ -346,7 +373,10 @@ final class TrustTheBallStore {
         guard motionManager.isDeviceMotionAvailable, !motionManager.isDeviceMotionActive else { return }
         motionManager.deviceMotionUpdateInterval = 1.0 / 30.0
         motionManager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
-            guard let self, let g = motion?.gravity else { return }
+            guard let self, let motion else { return }
+            let g = motion.gravity
+            let u = motion.userAcceleration
+            self.shakeDetector.evaluate(ax: u.x, ay: u.y, az: u.z)
             let flatFaceDown = g.z > 0.78
             if self.isTableFlat != flatFaceDown {
                 self.isTableFlat = flatFaceDown
@@ -378,15 +408,12 @@ final class TrustTheBallStore {
         return "READY."
     }
 
-    private func startIdleWatch() {
+    private func scheduleIdleSleep() {
+        idleWatchTask?.cancel()
         idleWatchTask = Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(2))
-                guard let self else { return }
-                if Date().timeIntervalSince(self.lastInteraction) > 15 {
-                    self.particlesActive = false
-                }
-            }
+            try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { return }
+            self?.particlesActive = false
         }
     }
 }

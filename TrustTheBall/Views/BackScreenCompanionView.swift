@@ -45,7 +45,11 @@ struct BackScreenCompanionView: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
-            StarsBackdropView(isNight: isNight).ignoresSafeArea()
+            if isNight {
+                StarsBackdropView(isNight: true)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
 
             ParticlesCanvasView(
                 season: season,
