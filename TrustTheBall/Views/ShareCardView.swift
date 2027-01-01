@@ -35,6 +35,18 @@ struct ShareCardView: View {
                 )
             }
 
+            // 70% ball-matched ambient light wash
+            RadialGradient(
+                colors: [
+                    palette.ambientColor.opacity(isNight ? 0.34 : 0.24),
+                    palette.ambientColor.opacity(isNight ? 0.14 : 0.08),
+                    .clear
+                ],
+                center: .center,
+                startRadius: 24,
+                endRadius: 340
+            )
+
             // Deterministic static particle snapshot
             Canvas { context, size in
                 ParticlesCanvasView.drawParticles(context: context, size: size, time: 14.2, season: season)
@@ -66,8 +78,9 @@ struct ShareCardView: View {
                             )
                         )
                         .frame(width: 280, height: 280)
-                        .overlay(Circle().stroke(Color(hex: 0xBFDBFE).opacity(isNight ? 0.30 : 0.14), lineWidth: 2))
-                        .shadow(color: isNight ? Color(hex: 0x93C5FD).opacity(0.24) : .black.opacity(0.22), radius: 34, y: 12)
+                        .overlay(Circle().stroke(palette.trimColor.opacity(isNight ? 0.34 : 0.24), lineWidth: 2))
+                        .shadow(color: palette.ambientColor.opacity(isNight ? 0.32 : 0.22), radius: 34, y: 10)
+                        .shadow(color: .black.opacity(isNight ? 0.35 : 0.18), radius: 22, y: 14)
 
                     Circle()
                         .fill(
@@ -79,14 +92,14 @@ struct ShareCardView: View {
                             )
                         )
                         .frame(width: 196, height: 196)
-                        .overlay(Circle().stroke(Color(hex: 0xE0F2FE).opacity(0.65), lineWidth: 2))
+                        .overlay(Circle().stroke(palette.trimColor.opacity(0.68), lineWidth: 2))
 
                     Text(verdict.text)
                         .font(.system(size: 22, weight: .heavy))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white)
                         .frame(width: 164)
-                        .shadow(color: Color(hex: 0x93C5FD).opacity(0.5), radius: 12)
+                        .shadow(color: palette.trimColor.opacity(0.42), radius: 12)
                 }
 
                 if seriesTarget > 1 && rolls.count == seriesTarget {

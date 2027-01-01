@@ -23,6 +23,7 @@ struct ContentView: View {
     @State private var isSettingsOpen: Bool = false
     @State private var shareImageItem: ShareImagePayload? = nil
     @State private var ambientPulse: Bool = false
+    @State private var isLowPowerMode: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled
     @State private var modeDragOffset: CGFloat = 0
     @Namespace private var modeSwitchNS
 
@@ -33,6 +34,8 @@ struct ContentView: View {
 
     private var isNight: Bool { themeMode.resolvedIsNight(systemIsDark: systemColorScheme == .dark) }
     private var activeSkin: BallSkin { isNight ? nightSkin : daySkin }
+    private var effectsActive: Bool { store.particlesActive && scenePhase == .active && !isLowPowerMode }
+    private var shouldPulseAmbient: Bool { effectsActive && !systemReduceMotion }
 
     var body: some View {
         GeometryReader { geo in
@@ -49,7 +52,7 @@ struct ContentView: View {
                 }
                 ParticlesCanvasView(
                     season: season,
-                    isActive: store.particlesActive && scenePhase == .active && !ProcessInfo.processInfo.isLowPowerModeEnabled,
+                    isActive: effectsActive,
                     reduceMotion: systemReduceMotion,
                     gustTrigger: store.gustTrigger
                 )
@@ -98,11 +101,7 @@ struct ContentView: View {
             store.reduceMotion = systemReduceMotion
             store.start(hasOpenedBefore: &opened, shakeEnabled: shakeEnabled, hapticsEnabled: hapticsEnabled)
             hasOpenedBefore = opened
-            if !systemReduceMotion {
-                withAnimation(.easeInOut(duration: 4.5).repeatForever(autoreverses: true)) {
-                    ambientPulse = true
-                }
-            }
+            syncAmbientPulse()
         }
         .task {
             await runCaretFadeCue()
@@ -110,7 +109,16 @@ struct ContentView: View {
         .onDisappear {
             store.stop()
         }
-        .onChange(of: systemReduceMotion) { _, val in store.reduceMotion = val }
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+            isLowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+        .onChange(of: systemReduceMotion) { _, val in
+            store.reduceMotion = val
+            syncAmbientPulse()
+        }
+        .onChange(of: shouldPulseAmbient) { _, _ in
+            syncAmbientPulse()
+        }
         .onChange(of: shakeEnabled) { _, val in store.shakeDetector.isEnabled = val }
         .onChange(of: hapticsEnabled) { _, val in store.haptics.isEnabled = val }
         .onChange(of: isAskFocused) { _, _ in store.updateSuppression(focused: isAskFocused, settingsOpen: isSettingsOpen) }
@@ -253,6 +261,7 @@ struct ContentView: View {
             rollScale: store.rollScale,
             shellSpinAngle: store.shellSpinAngle,
             reduceMotion: systemReduceMotion,
+            isActive: effectsActive,
             onChargeTick: { progress in
                 store.haptics.playChargeTick(progress: progress)
             },
@@ -324,55 +333,58 @@ struct ContentView: View {
 
     private func promptSlot(centered: Bool) -> some View {
         ZStack(alignment: centered ? .center : .leading) {
-            if store.mode == .classic {
-                ZStack(alignment: centered ? .center : .leading) {
-                    if store.customQuestion.isEmpty && !isAskFocused {
-                        HStack(spacing: 3) {
-                            Text("Ask anything...")
-                                .font(.custom("AvenirNext-DemiBold", size: 22, relativeTo: .title2))
-                                .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.38) : Color(hex: 0x27221D).opacity(0.34))
-                            if showGhostCaret {
-                                RoundedRectangle(cornerRadius: 1)
-                                    .fill(isNight ? Color(hex: 0x93C5FD).opacity(0.75) : Color(hex: 0x27221D).opacity(0.45))
-                                    .frame(width: 1.75, height: 22)
-                                    .opacity(caretOpacity)
-                            }
+            // Keep both mounted so switching modes never allocates/tears down UITextView
+            ZStack(alignment: centered ? .center : .leading) {
+                if store.customQuestion.isEmpty && !isAskFocused {
+                    HStack(spacing: 3) {
+                        Text("Ask anything...")
+                            .font(.custom("AvenirNext-DemiBold", size: 22, relativeTo: .title2))
+                            .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.38) : Color(hex: 0x27221D).opacity(0.34))
+                        if showGhostCaret {
+                            RoundedRectangle(cornerRadius: 1)
+                                .fill(isNight ? Color(hex: 0x93C5FD).opacity(0.75) : Color(hex: 0x27221D).opacity(0.45))
+                                .frame(width: 1.75, height: 22)
+                                .opacity(caretOpacity)
                         }
-                        .allowsHitTesting(false)
                     }
+                    .allowsHitTesting(false)
+                }
 
-                    TextField("", text: $store.customQuestion, axis: .vertical)
-                        .font(.custom("AvenirNext-Bold", size: 22, relativeTo: .title2))
-                        .multilineTextAlignment(centered ? .center : .leading)
-                        .lineLimit(1...2)
-                        .foregroundStyle(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x141416))
-                        .tint(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x27221D))
-                        .focused($isAskFocused)
-                        .submitLabel(.done)
-                        .accessibilityLabel("Ask anything")
-                        .accessibilityHint("Enter a yes or no question, then press Done")
-                        .onChange(of: store.customQuestion) { _, newValue in
-                            let hasNewline = newValue.contains("\n") || newValue.contains("\r")
-                            var cleaned = newValue
-                                .replacingOccurrences(of: "\r\n", with: " ")
-                                .replacingOccurrences(of: "\n", with: "")
-                                .replacingOccurrences(of: "\r", with: "")
-                            if cleaned.count > 60 {
-                                cleaned = String(cleaned.prefix(60))
-                            }
-                            if cleaned != newValue {
-                                store.customQuestion = cleaned
-                            }
-                            if hasNewline {
-                                isAskFocused = false
-                            }
+                TextField("", text: $store.customQuestion, axis: .vertical)
+                    .font(.custom("AvenirNext-Bold", size: 22, relativeTo: .title2))
+                    .multilineTextAlignment(centered ? .center : .leading)
+                    .lineLimit(1...2)
+                    .foregroundStyle(isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x141416))
+                    .tint(isNight ? Color(hex: 0x93C5FD) : Color(hex: 0x27221D))
+                    .focused($isAskFocused)
+                    .submitLabel(.done)
+                    .accessibilityLabel("Ask anything")
+                    .accessibilityHint("Enter a yes or no question, then press Done")
+                    .onChange(of: store.customQuestion) { _, newValue in
+                        let hasNewline = newValue.contains("\n") || newValue.contains("\r")
+                        var cleaned = newValue
+                            .replacingOccurrences(of: "\r\n", with: " ")
+                            .replacingOccurrences(of: "\n", with: "")
+                            .replacingOccurrences(of: "\r", with: "")
+                        if cleaned.count > 60 {
+                            cleaned = String(cleaned.prefix(60))
                         }
-                        .onSubmit {
+                        if cleaned != newValue {
+                            store.customQuestion = cleaned
+                        }
+                        if hasNewline {
                             isAskFocused = false
                         }
-                }
-            } else {
-                VStack(alignment: centered ? .center : .leading, spacing: 6) {
+                    }
+                    .onSubmit {
+                        isAskFocused = false
+                    }
+            }
+            .opacity(store.mode == .classic ? 1 : 0)
+            .allowsHitTesting(store.mode == .classic)
+            .accessibilityHidden(store.mode != .classic)
+
+            VStack(alignment: centered ? .center : .leading, spacing: 6) {
                     HStack(spacing: 4) {
                         Menu {
                             Button {
@@ -432,8 +444,10 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Double tap for next question")
-                }
             }
+            .opacity(store.mode == .feelingLucky ? 1 : 0)
+            .allowsHitTesting(store.mode == .feelingLucky)
+            .accessibilityHidden(store.mode != .feelingLucky)
         }
     }
 
@@ -530,9 +544,7 @@ struct ContentView: View {
                 let active = store.mode == item
                 Button {
                     isAskFocused = false
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
-                        store.switchMode(to: item)
-                    }
+                    store.switchMode(to: item)
                 } label: {
                     Text(item.title)
                         .font(.subheadline.weight(.bold))
@@ -540,6 +552,7 @@ struct ContentView: View {
                         .foregroundStyle(modeTextColor(active: active))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9.5)
+                        .contentShape(Capsule())
                         .background {
                             if active {
                                 Capsule()
@@ -562,8 +575,9 @@ struct ContentView: View {
         }
         .clipShape(Capsule())
         .overlay(Capsule().stroke(modeTrackBorder, lineWidth: 1))
+        .animation(.spring(response: 0.22, dampingFraction: 0.82), value: store.mode)
         .simultaneousGesture(
-            DragGesture(minimumDistance: 6)
+            DragGesture(minimumDistance: 14)
                 .onChanged { value in
                     let dx = value.translation.width
                     if store.mode == .classic {
@@ -575,15 +589,15 @@ struct ContentView: View {
                 .onEnded { value in
                     let dx = value.translation.width
                     let predicted = value.predictedEndTranslation.width
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.82)) {
                         modeDragOffset = 0
-                        if store.mode == .classic && (dx > 28 || predicted > 44) {
-                            isAskFocused = false
-                            store.switchMode(to: .feelingLucky)
-                        } else if store.mode == .feelingLucky && (dx < -28 || predicted < -44) {
-                            isAskFocused = false
-                            store.switchMode(to: .classic)
-                        }
+                    }
+                    if store.mode == .classic && (dx > 28 || predicted > 44) {
+                        isAskFocused = false
+                        store.switchMode(to: .feelingLucky)
+                    } else if store.mode == .feelingLucky && (dx < -28 || predicted < -44) {
+                        isAskFocused = false
+                        store.switchMode(to: .classic)
                     }
                 }
         )
@@ -641,6 +655,18 @@ struct ContentView: View {
         try? await Task.sleep(for: .milliseconds(1250))
         guard !Task.isCancelled else { return }
         showGhostCaret = false
+    }
+
+    private func syncAmbientPulse() {
+        if shouldPulseAmbient {
+            withAnimation(.easeInOut(duration: 4.5).repeatForever(autoreverses: true)) {
+                ambientPulse = true
+            }
+        } else {
+            withAnimation(.easeOut(duration: 0.25)) {
+                ambientPulse = false
+            }
+        }
     }
 
     // MARK: - Temperature-Matched Styles

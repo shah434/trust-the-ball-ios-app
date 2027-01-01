@@ -100,6 +100,7 @@ struct BackScreenCompanionView: View {
                     rollScale: store.rollScale,
                     shellSpinAngle: store.shellSpinAngle,
                     reduceMotion: reduceMotion,
+                    isActive: store.particlesActive && store.isBackScreenAwake,
                     onTap: onTapRoll
                 )
             }

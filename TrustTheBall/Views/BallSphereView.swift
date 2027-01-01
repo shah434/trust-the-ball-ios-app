@@ -20,6 +20,7 @@ struct BallSphereView: View {
     var rollScale: CGFloat = 1.0
     var shellSpinAngle: Double = 0
     var reduceMotion: Bool = false
+    var isActive: Bool = true
     var onChargeTick: ((Double) -> Void)? = nil
     var onChargedTap: ((Double) -> Void)? = nil
     let onTap: () -> Void
@@ -28,8 +29,6 @@ struct BallSphereView: View {
     @State private var glowPulse = false
     @State private var chargeLevel: Double = 0
     @State private var chargeTask: Task<Void, Never>? = nil
-    @State private var polarityPulse = false
-    @State private var polarityTask: Task<Void, Never>? = nil
 
     private var palette: SkinPalette {
         SkinPalette.palette(for: skin)
@@ -178,9 +177,8 @@ struct BallSphereView: View {
                             Circle()
                                 .stroke(
                                     portholeRingColor,
-                                    lineWidth: (showAurora || chargeLevel > 0.05 || polarityPulse) ? 2.2 : 1.25
+                                    lineWidth: (showAurora || chargeLevel > 0.05) ? 2.2 : 1.25
                                 )
-                                .animation(.easeOut(duration: 0.28), value: polarityPulse)
                                 .animation(.easeOut(duration: 0.16), value: chargeLevel)
                         )
 
@@ -264,16 +262,6 @@ struct BallSphereView: View {
             .onLongPressGesture(minimumDuration: 0.01, pressing: { pressing in
                 handlePressChange(pressing)
             }, perform: {})
-            .onChange(of: currentVerdict?.id) { _, newValue in
-                guard newValue != nil else { return }
-                polarityTask?.cancel()
-                polarityPulse = true
-                polarityTask = Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(950))
-                    guard !Task.isCancelled else { return }
-                    polarityPulse = false
-                }
-            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(currentVerdict?.text ?? idleWord)
@@ -287,18 +275,24 @@ struct BallSphereView: View {
             }
         }
         .onAppear {
-            guard !reduceMotion else { return }
+            syncGlowPulse()
+        }
+        .onChange(of: reduceMotion) { _, _ in
+            syncGlowPulse()
+        }
+        .onChange(of: isActive) { _, _ in
+            syncGlowPulse()
+        }
+    }
+
+    private func syncGlowPulse() {
+        if !reduceMotion && isActive {
             withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
                 glowPulse = true
             }
-        }
-        .onChange(of: reduceMotion) { _, reduced in
-            if reduced {
+        } else {
+            withAnimation(.easeOut(duration: 0.25)) {
                 glowPulse = false
-            } else {
-                withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
-                    glowPulse = true
-                }
             }
         }
     }

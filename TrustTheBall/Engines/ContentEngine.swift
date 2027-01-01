@@ -11,6 +11,7 @@ final class ContentEngine {
     private var consecutiveSkips: Int = 0
     private var lastCategory: PromptCategory?
     private var sameCategoryStreak: Int = 0
+    private var isDirty: Bool = false
 
     // 2-bucket preference weights: weekday daytime vs. evenings & weekends
     private var weightsDay: [PromptCategory: Double]
@@ -98,7 +99,7 @@ final class ContentEngine {
         if recentPromptIDs.count > 10 {
             recentPromptIDs.removeFirst(recentPromptIDs.count - 10)
         }
-        UserDefaults.standard.set(recentPromptIDs, forKey: recentKey)
+        isDirty = true
         return chosen
     }
 
@@ -118,8 +119,16 @@ final class ContentEngine {
         recentPromptIDs = []
         consecutiveSkips = 0
         sameCategoryStreak = 0
+        isDirty = false
         saveWeights()
         UserDefaults.standard.removeObject(forKey: recentKey)
+    }
+
+    func flushIfNeeded() {
+        guard isDirty else { return }
+        isDirty = false
+        saveWeights()
+        UserDefaults.standard.set(recentPromptIDs, forKey: recentKey)
     }
 
     func topCategoryLabel() -> String {
@@ -166,7 +175,7 @@ final class ContentEngine {
                 weightsNight[cat] = min(2.0, max(0.3, cat == category ? base * factor : base))
             }
         }
-        saveWeights()
+        isDirty = true
     }
 
     private func isWeekdayDaytime(date: Date = .now) -> Bool {

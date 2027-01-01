@@ -49,6 +49,13 @@ final class TrustTheBallStore {
     let shakeDetector = ShakeDetector()
 
     @ObservationIgnored private let motionManager = CMMotionManager()
+    @ObservationIgnored private let motionQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "com.trusttheball.motion"
+        q.maxConcurrentOperationCount = 1
+        q.qualityOfService = .userInteractive
+        return q
+    }()
     @ObservationIgnored private var rollTask: Task<Void, Never>? = nil
     @ObservationIgnored private var auroraTask: Task<Void, Never>? = nil
     @ObservationIgnored private var backSleepTask: Task<Void, Never>? = nil
@@ -103,6 +110,7 @@ final class TrustTheBallStore {
             motionManager.stopDeviceMotionUpdates()
         }
         idleWatchTask?.cancel()
+        content.flushIfNeeded()
     }
 
     func stop() {
@@ -114,11 +122,19 @@ final class TrustTheBallStore {
         auroraTask?.cancel()
         backSleepTask?.cancel()
         idleWatchTask?.cancel()
+        content.flushIfNeeded()
     }
 
     func updateSuppression(focused: Bool, settingsOpen: Bool) {
         // Auto-suppress shake in Table Mode (flat on table) to avoid camera-bump wobble false triggers
         shakeDetector.isSuppressed = focused || settingsOpen || isRolling || isTableFlat
+        if focused || settingsOpen {
+            if motionManager.isDeviceMotionActive {
+                motionManager.stopDeviceMotionUpdates()
+            }
+        } else {
+            startTableFlatMonitor()
+        }
     }
 
     func wakeParticles() {
@@ -163,9 +179,7 @@ final class TrustTheBallStore {
         rollTask?.cancel()
         auroraTask?.cancel()
         isRolling = false
-        withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
-            mode = next
-        }
+        mode = next
         seriesTarget = 1
         rolls = []
         currentVerdict = nil
@@ -372,25 +386,31 @@ final class TrustTheBallStore {
     private func startTableFlatMonitor() {
         guard motionManager.isDeviceMotionAvailable, !motionManager.isDeviceMotionActive else { return }
         motionManager.deviceMotionUpdateInterval = 1.0 / 30.0
-        motionManager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
+        motionManager.startDeviceMotionUpdates(to: motionQueue) { [weak self] motion, _ in
             guard let self, let motion else { return }
             let g = motion.gravity
             let u = motion.userAcceleration
-            self.shakeDetector.evaluate(ax: u.x, ay: u.y, az: u.z)
-            let flatFaceDown = g.z > 0.78
-            if self.isTableFlat != flatFaceDown {
-                self.isTableFlat = flatFaceDown
-                if flatFaceDown {
-                    self.isBackScreenAwake = true
-                }
-            }
-            // Low-pass filtered tilt isolated in TiltState so root ContentView never re-renders at 30Hz
+            let hasAccel = abs(u.x) > 0.25 || abs(u.y) > 0.25 || abs(u.z) > 0.25
             let targetX = CGFloat(min(max(g.x, -0.45), 0.45) / 0.45)
             let targetY = CGFloat(min(max(g.y + 0.55, -0.45), 0.45) / 0.45)
-            let nextX = self.tilt.x * 0.82 + targetX * 0.18
-            let nextY = self.tilt.y * 0.82 + targetY * 0.18
-            if abs(nextX - self.tilt.x) > 0.006 { self.tilt.x = nextX }
-            if abs(nextY - self.tilt.y) > 0.006 { self.tilt.y = nextY }
+            let flatFaceDown = g.z > 0.78
+
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if hasAccel {
+                    self.shakeDetector.evaluate(ax: u.x, ay: u.y, az: u.z)
+                }
+                if self.isTableFlat != flatFaceDown {
+                    self.isTableFlat = flatFaceDown
+                    if flatFaceDown {
+                        self.isBackScreenAwake = true
+                    }
+                }
+                let nextX = self.tilt.x * 0.82 + targetX * 0.18
+                let nextY = self.tilt.y * 0.82 + targetY * 0.18
+                if abs(nextX - self.tilt.x) > 0.006 { self.tilt.x = nextX }
+                if abs(nextY - self.tilt.y) > 0.006 { self.tilt.y = nextY }
+            }
         }
     }
 
