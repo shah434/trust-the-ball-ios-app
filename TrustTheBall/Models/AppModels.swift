@@ -132,9 +132,9 @@ enum RollAnimationStyle: CaseIterable {
 
     var duration: Double {
         switch self {
-        case .pendulumSlosh: return 0.52
-        case .deepSubmerge: return 0.58
-        case .mechanicalDetent: return 0.39
+        case .pendulumSlosh: return 0.38
+        case .deepSubmerge: return 0.42
+        case .mechanicalDetent: return 0.32
         }
     }
 }

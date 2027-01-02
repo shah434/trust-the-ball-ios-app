@@ -45,11 +45,7 @@ struct BackScreenCompanionView: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
-            if isNight {
-                StarsBackdropView(isNight: true)
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-            }
+            StarsBackdropView(isNight: isNight).ignoresSafeArea()
 
             ParticlesCanvasView(
                 season: season,
@@ -64,7 +60,7 @@ struct BackScreenCompanionView: View {
                     Text("TABLE MODE · TAP TO ROLL")
                         .font(.system(size: 11, weight: .bold))
                         .tracking(1.0)
-                        .foregroundStyle(isNight ? Color(hex: 0xBFDBFE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.75))
+                        .foregroundStyle(SkinPalette.palette(for: skin).textAccent(isNight: isNight).opacity(0.85))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(isNight ? Color(hex: 0x0F172A).opacity(0.72) : Color.white.opacity(0.7))
@@ -100,7 +96,6 @@ struct BackScreenCompanionView: View {
                     rollScale: store.rollScale,
                     shellSpinAngle: store.shellSpinAngle,
                     reduceMotion: reduceMotion,
-                    isActive: store.particlesActive && store.isBackScreenAwake,
                     onTap: onTapRoll
                 )
             }

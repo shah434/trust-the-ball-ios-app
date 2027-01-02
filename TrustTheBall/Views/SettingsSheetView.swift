@@ -27,6 +27,10 @@ struct SettingsSheetView: View {
         isNight ? $nightSkin : $daySkin
     }
 
+    private var activePalette: SkinPalette {
+        SkinPalette.palette(for: isNight ? nightSkin : daySkin)
+    }
+
     private var yesPercent: Int {
         guard totalRulings > 0 else { return 0 }
         return Int((Double(yesCount) / Double(totalRulings)) * 100.0)
@@ -61,12 +65,11 @@ struct SettingsSheetView: View {
                                     .stroke(isNight ? Color(hex: 0x93C5FD).opacity(0.18) : Color(hex: 0x27221D).opacity(0.08), lineWidth: 1)
                             )
                     }
-                    .frame(width: 44, height: 44)
+                    .frame(width: 30, height: 44)
                     .contentShape(Rectangle())
-                    .offset(x: 8, y: -8)
                     .accessibilityLabel("Close settings")
                 }
-                .padding(.top, 18)
+                .padding(.top, 26)
                 .padding(.bottom, 4)
 
                 Picker("Settings Section", selection: $activeTab) {
@@ -202,14 +205,14 @@ struct SettingsSheetView: View {
                     VStack(spacing: 0) {
                         Toggle("Shake to Roll", isOn: $shakeEnabled)
                             .font(.subheadline.weight(.medium))
-                            .tint(isNight ? Color(hex: 0x3B82F6) : Color(hex: 0x27221D))
+                            .tint(accentText)
                             .padding(.vertical, 9)
 
                         divider
 
                         Toggle("Haptics", isOn: $hapticsEnabled)
                             .font(.subheadline.weight(.medium))
-                            .tint(isNight ? Color(hex: 0x3B82F6) : Color(hex: 0x27221D))
+                            .tint(accentText)
                             .padding(.vertical, 9)
 
                         divider
@@ -237,6 +240,10 @@ struct SettingsSheetView: View {
                         .foregroundStyle(textColor.opacity(0.48))
                         .padding(.top, 2)
                 }
+
+                Text(versionText)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(textColor.opacity(0.32))
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
@@ -244,7 +251,7 @@ struct SettingsSheetView: View {
         .scrollIndicators(.hidden)
         .foregroundStyle(textColor)
         .background(sheetBackground.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(382), .large])
         .presentationDragIndicator(.visible)
         .confirmationDialog("Reset Your Mix?", isPresented: $showResetConfirm, titleVisibility: .visible) {
             Button("Reset Taste", role: .destructive) {
@@ -264,12 +271,19 @@ struct SettingsSheetView: View {
         return "\(totalRulings) rulings · \(yesPercent)% Hard Yes · Mostly \(topCategory)"
     }
 
+    private var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "v\(version) (\(build))"
+    }
+
     private var textColor: Color {
         isNight ? Color(hex: 0xF8FAFC) : Color(hex: 0x27221D)
     }
 
     private var accentText: Color {
-        isNight ? Color(hex: 0xBFDBFE) : Color(hex: 0x27221D).opacity(0.76)
+        activePalette.textAccent(isNight: isNight)
     }
 
     private var cardFill: Color {

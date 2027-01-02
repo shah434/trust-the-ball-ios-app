@@ -33,8 +33,6 @@ struct ParticlesCanvasView: View {
         let fi: Double
     }
 
-    private static let sizeScale: Double = 1.35
-
     private static let seeds: [ParticleSeed] = (0..<28).map { i in
         let fi = Double(i)
         let seedX = (sin(fi * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1)
@@ -42,19 +40,15 @@ struct ParticlesCanvasView: View {
             baseX: abs(seedX),
             rainSpeed: 0.42 + Double(i % 5) * 0.04,
             driftSpeed: 0.045 + Double(i % 6) * 0.012,
-            snowRadius: CGFloat((1.6 + Double(i % 3) * 0.9) * sizeScale),
-            leafWidth: CGFloat((6.0 + Double(i % 3) * 2.0) * sizeScale),
+            snowRadius: CGFloat(1.6 + Double(i % 3) * 0.9),
+            leafWidth: CGFloat(6.0 + Double(i % 3) * 2.0),
             fi: fi
         )
     }
 
     static func drawParticles(context: GraphicsContext, size: CGSize, time: TimeInterval, season: SeasonLayer) {
         guard season != .off else { return }
-        let leafHeight = CGFloat(3.4 * sizeScale)
-        let rainDx = 3.0 * sizeScale
-        let rainDy = 12.0 * sizeScale
-        let rainWidth = 1.2 * sizeScale
-
+        let leafHeight = CGFloat(3.4)
         for seed in seeds {
             let speed = season == .rain ? seed.rainSpeed : seed.driftSpeed
             let rawY = (seed.baseX + time * speed).truncatingRemainder(dividingBy: 1.12)
@@ -81,8 +75,8 @@ struct ParticlesCanvasView: View {
             case .rain:
                 var path = Path()
                 path.move(to: CGPoint(x: x, y: y))
-                path.addLine(to: CGPoint(x: x - rainDx, y: y + rainDy))
-                context.stroke(path, with: .color(Color(hex: 0x4B6991).opacity(0.24)), lineWidth: rainWidth)
+                path.addLine(to: CGPoint(x: x - 3, y: y + 12))
+                context.stroke(path, with: .color(Color(hex: 0x4B6991).opacity(0.24)), lineWidth: 1.2)
             case .off:
                 break
             }
