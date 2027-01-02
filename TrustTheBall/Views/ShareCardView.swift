@@ -104,7 +104,7 @@ struct ShareCardView: View {
                         .font(BrandFont.wordmark(size: 17))
                         .tracking(2.8)
                         .foregroundStyle(isNight ? Color(hex: 0xE0F2FE).opacity(0.85) : Color(hex: 0x27221D).opacity(0.82))
-                    Text("When in doubt, ask the ball.")
+                    Text("When in doubt, ask the ball")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(isNight ? Color(hex: 0xE2E8F0).opacity(0.55) : Color(hex: 0x27221D).opacity(0.55))
                 }

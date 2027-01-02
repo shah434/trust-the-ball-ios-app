@@ -20,6 +20,7 @@ struct BallSphereView: View {
     var rollScale: CGFloat = 1.0
     var shellSpinAngle: Double = 0
     var reduceMotion: Bool = false
+    var isActive: Bool = true
     var onChargeTick: ((Double) -> Void)? = nil
     var onChargedTap: ((Double) -> Void)? = nil
     let onTap: () -> Void
@@ -310,18 +311,24 @@ struct BallSphereView: View {
             }
         }
         .onAppear {
-            guard !reduceMotion else { return }
+            syncGlowPulse()
+        }
+        .onChange(of: reduceMotion) { _, _ in
+            syncGlowPulse()
+        }
+        .onChange(of: isActive) { _, _ in
+            syncGlowPulse()
+        }
+    }
+
+    private func syncGlowPulse() {
+        if !reduceMotion && isActive {
             withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
                 glowPulse = true
             }
-        }
-        .onChange(of: reduceMotion) { _, reduced in
-            if reduced {
+        } else {
+            withAnimation(.easeOut(duration: 0.25)) {
                 glowPulse = false
-            } else {
-                withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
-                    glowPulse = true
-                }
             }
         }
     }

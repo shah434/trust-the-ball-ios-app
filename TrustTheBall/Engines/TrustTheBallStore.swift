@@ -91,6 +91,12 @@ final class TrustTheBallStore {
         }
         startIdleWatch()
         Task { @MainActor [weak self] in
+            await self?.content.loadPromptsInBackgroundIfNeeded()
+            if let self, self.currentPrompt?.id == "fp1" {
+                self.currentPrompt = self.content.nextPrompt(filter: self.categoryFilter)
+            }
+        }
+        Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(120))
             guard let self else { return }
             self.haptics.prepare()
@@ -368,11 +374,22 @@ final class TrustTheBallStore {
     private func startTableFlatMonitor() {
         guard motionManager.isDeviceMotionAvailable, !motionManager.isDeviceMotionActive else { return }
         motionManager.deviceMotionUpdateInterval = 1.0 / 30.0
+        var lastSentX: CGFloat = 0
+        var lastSentY: CGFloat = 0
+        var lastSentFlat: Bool = false
         motionManager.startDeviceMotionUpdates(to: motionQueue) { [weak self] motion, _ in
             guard let self, let g = motion?.gravity else { return }
             let flatFaceDown = g.z > 0.78
             let targetX = CGFloat(min(max(g.x, -0.45), 0.45) / 0.45)
             let targetY = CGFloat(min(max(g.y + 0.55, -0.45), 0.45) / 0.45)
+            guard flatFaceDown != lastSentFlat
+                || abs(targetX - lastSentX) > 0.015
+                || abs(targetY - lastSentY) > 0.015 else {
+                return
+            }
+            lastSentFlat = flatFaceDown
+            lastSentX = targetX
+            lastSentY = targetY
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if self.isTableFlat != flatFaceDown {

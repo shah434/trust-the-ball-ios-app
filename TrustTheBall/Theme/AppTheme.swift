@@ -94,9 +94,18 @@ struct SkinPalette {
 }
 
 enum BrandFont {
+    private static let didRegister: Bool = {
+        if let url = Bundle.main.url(forResource: "JosefinSans-Bold", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return true
+    }()
+
     static func wordmark(size: CGFloat = 18) -> Font {
-        if UIFont(name: "JosefinSans-Bold", size: size) != nil {
-            return .custom("JosefinSans-Bold", size: size, relativeTo: .headline)
+        _ = didRegister
+        let candidates = ["JosefinSans-Bold", "Josefin Sans Bold"] + UIFont.fontNames(forFamilyName: "Josefin Sans")
+        for name in candidates where UIFont(name: name, size: size) != nil {
+            return .custom(name, size: size, relativeTo: .headline)
         }
         if UIFont(name: "AvenirNext-Bold", size: size) != nil {
             return .custom("AvenirNext-Bold", size: size, relativeTo: .headline)

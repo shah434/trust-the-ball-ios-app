@@ -17,6 +17,7 @@ struct SettingsSheetView: View {
 
     @State private var activeTab: Tab = .look
     @State private var showResetConfirm = false
+    @Namespace private var tabSwitchNS
 
     private enum Tab: String, CaseIterable {
         case look = "Look"
@@ -42,11 +43,11 @@ struct SettingsSheetView: View {
                 // Header: Brand + Tagline + close
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("TRUST THE BALL.")
+                        Text("TRUST THE BALL")
                             .font(BrandFont.wordmark(size: 15))
                             .tracking(2.2)
                             .foregroundStyle(isNight ? Color(hex: 0xE0F2FE) : Color(hex: 0x27221D))
-                        Text("When in doubt, ask the ball.")
+                        Text("When in doubt, ask the ball")
                             .font(.subheadline)
                             .foregroundStyle(textColor.opacity(0.60))
                     }
@@ -72,15 +73,36 @@ struct SettingsSheetView: View {
                 .padding(.top, 26)
                 .padding(.bottom, 4)
 
-                Picker("Settings Section", selection: $activeTab) {
+                HStack(spacing: 4) {
                     ForEach(Tab.allCases, id: \.self) { tab in
-                        Text(tab.rawValue).tag(tab)
+                        let selected = activeTab == tab
+                        Button {
+                            withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
+                                activeTab = tab
+                            }
+                            onSelectionHaptic()
+                        } label: {
+                            Text(tab.rawValue)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(selected ? textColor : textColor.opacity(0.62))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 7)
+                                .background {
+                                    if selected {
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .fill(isNight ? Color.white.opacity(0.16) : Color.white)
+                                            .shadow(color: .black.opacity(isNight ? 0.18 : 0.08), radius: 3, y: 1)
+                                            .matchedGeometryEffect(id: "settingsTab", in: tabSwitchNS)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                .pickerStyle(.segmented)
-                .onChange(of: activeTab) { _, _ in
-                    onSelectionHaptic()
-                }
+                .padding(3)
+                .background(isNight ? Color.white.opacity(0.07) : Color(hex: 0x27221D).opacity(0.07))
+                .clipShape(.rect(cornerRadius: 10))
 
                 if activeTab == .look {
                     VStack(spacing: 0) {
@@ -133,28 +155,24 @@ struct SettingsSheetView: View {
                                 .font(.subheadline.weight(.medium))
                             Spacer()
                             Menu {
-                                ForEach(ThemeMode.allCases) { mode in
-                                    Button {
-                                        themeMode = mode
-                                        onSelectionHaptic()
-                                    } label: {
-                                        if themeMode == mode {
-                                            Label(mode.title, systemImage: "checkmark")
-                                        } else {
-                                            Text(mode.title)
-                                        }
+                                Picker("Backdrop", selection: $themeMode) {
+                                    ForEach(ThemeMode.allCases) { mode in
+                                        Text(mode.title).tag(mode)
                                     }
                                 }
                             } label: {
                                 HStack(spacing: 4) {
                                     Text(themeMode.title)
-                                    Image(systemName: "chevron.down")
+                                    Image(systemName: "chevron.up.chevron.down")
                                         .font(.caption2.weight(.bold))
                                 }
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(accentText)
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
+                            }
+                            .onChange(of: themeMode) { _, _ in
+                                onSelectionHaptic()
                             }
                         }
                         .padding(.vertical, 4)
@@ -167,22 +185,15 @@ struct SettingsSheetView: View {
                                 .font(.subheadline.weight(.medium))
                             Spacer()
                             Menu {
-                                ForEach(SeasonLayer.allCases) { layer in
-                                    Button {
-                                        season = layer
-                                        onSelectionHaptic()
-                                    } label: {
-                                        if season == layer {
-                                            Label(layer.title, systemImage: "checkmark")
-                                        } else {
-                                            Text(layer.title)
-                                        }
+                                Picker("Atmosphere", selection: $season) {
+                                    ForEach(SeasonLayer.allCases) { layer in
+                                        Text(layer.title).tag(layer)
                                     }
                                 }
                             } label: {
                                 HStack(spacing: 4) {
                                     Text(season.title)
-                                    Image(systemName: "chevron.down")
+                                    Image(systemName: "chevron.up.chevron.down")
                                         .font(.caption2.weight(.bold))
                                 }
                                 .font(.subheadline.weight(.semibold))
@@ -190,29 +201,27 @@ struct SettingsSheetView: View {
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                             }
+                            .onChange(of: season) { _, _ in
+                                onSelectionHaptic()
+                            }
                         }
                         .padding(.vertical, 4)
                     }
                     .padding(.horizontal, 14)
                     .background(cardFill)
                     .clipShape(.rect(cornerRadius: 18))
-
-                    Text(isNight ? "Paired separately from your Day Ball" : "Paired separately from your Night Ball")
-                        .font(.caption)
-                        .foregroundStyle(textColor.opacity(0.46))
-                        .padding(.top, 2)
                 } else {
                     VStack(spacing: 0) {
                         Toggle("Shake to Roll", isOn: $shakeEnabled)
                             .font(.subheadline.weight(.medium))
-                            .tint(accentText)
+                            .tint(switchTint)
                             .padding(.vertical, 9)
 
                         divider
 
                         Toggle("Haptics", isOn: $hapticsEnabled)
                             .font(.subheadline.weight(.medium))
-                            .tint(accentText)
+                            .tint(switchTint)
                             .padding(.vertical, 9)
 
                         divider
@@ -226,6 +235,7 @@ struct SettingsSheetView: View {
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(accentText)
+                            .tint(accentText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
@@ -234,12 +244,12 @@ struct SettingsSheetView: View {
                     .padding(.horizontal, 14)
                     .background(cardFill)
                     .clipShape(.rect(cornerRadius: 18))
-
-                    Text(footerText)
-                        .font(.caption)
-                        .foregroundStyle(textColor.opacity(0.48))
-                        .padding(.top, 2)
                 }
+
+                Text(footerText)
+                    .font(.caption)
+                    .foregroundStyle(textColor.opacity(0.48))
+                    .padding(.top, 2)
 
                 Text(versionText)
                     .font(.system(size: 11, weight: .medium))
@@ -251,6 +261,7 @@ struct SettingsSheetView: View {
         .scrollIndicators(.hidden)
         .foregroundStyle(textColor)
         .background(sheetBackground.ignoresSafeArea())
+        .preferredColorScheme(themeMode == .system ? nil : (isNight ? .dark : .light))
         .presentationDetents([.height(382), .large])
         .presentationDragIndicator(.visible)
         .confirmationDialog("Reset Your Mix?", isPresented: $showResetConfirm, titleVisibility: .visible) {
@@ -284,6 +295,11 @@ struct SettingsSheetView: View {
 
     private var accentText: Color {
         activePalette.textAccent(isNight: isNight)
+    }
+
+    private var switchTint: Color {
+        let skin = isNight ? nightSkin : daySkin
+        return skin == .pearl ? SkinPalette.palette(for: .obsidian).ambientColor : activePalette.ambientColor
     }
 
     private var cardFill: Color {

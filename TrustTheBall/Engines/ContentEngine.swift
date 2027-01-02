@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 final class ContentEngine {
     let anytimeVerdicts: [Verdict]
-    let prompts: [PromptItem]
+    private(set) var prompts: [PromptItem]
 
     private var verdictBag: [Verdict] = []
     private var lastVerdictText: String?
@@ -28,7 +28,7 @@ final class ContentEngine {
             Verdict(id: "f4", text: "NOT TONIGHT.", polarity: .no),
             Verdict(id: "f5", text: "SLEEP ON IT.", polarity: .maybe)
         ]
-        self.prompts = Self.loadJSON(filename: "prompts", from: bundle) ?? [
+        self.prompts = [
             PromptItem(
                 id: "fp1",
                 category: .nightOut,
@@ -42,6 +42,16 @@ final class ContentEngine {
         self.weightsDay = Self.loadWeights(forKey: dayWeightsKey)
         self.weightsNight = Self.loadWeights(forKey: nightWeightsKey)
         self.recentPromptIDs = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
+    }
+
+    func loadPromptsInBackgroundIfNeeded(from bundle: Bundle = .main) async {
+        guard prompts.count <= 1 else { return }
+        let loaded: [PromptItem]? = await Task.detached(priority: .userInitiated) {
+            Self.loadJSON(filename: "prompts", from: bundle)
+        }.value
+        if let loaded, !loaded.isEmpty {
+            self.prompts = loaded
+        }
     }
 
     func drawAnytimeVerdict(binaryOnly: Bool) -> Verdict {
@@ -198,7 +208,7 @@ final class ContentEngine {
         return out
     }
 
-    private static func loadJSON<T: Decodable>(filename: String, from bundle: Bundle) -> T? {
+    nonisolated private static func loadJSON<T: Decodable>(filename: String, from bundle: Bundle) -> T? {
         guard let url = bundle.url(forResource: filename, withExtension: "json"),
               let data = try? Data(contentsOf: url) else {
             return nil
